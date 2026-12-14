@@ -1,0 +1,41 @@
+appId: local.openboard.personal
+productName: Openboard
+asar: false
+directories:
+  output: release
+  buildResources: build
+files:
+  - desktop/**/*.cjs
+  - public/**/*
+  - server.mjs
+  - token-store.mjs
+  - preview.mjs
+  - board-model.mjs
+  - clipper.mjs
+  - burrow-bridge.mjs
+  - text-export.mjs
+  - production-transfer.mjs
+  - library-search.mjs
+  - clipper/**/*
+  - scripts/protect-token.ps1
+  - package.json
+  - README.md
+  - THIRD_PARTY_NOTICES.md
+extraResources:
+  - from: build/runtime
+    to: runtime
+win:
+  target:
+    - target: nsis
+      arch: x64
+  icon: build/icon.ico
+  artifactName: Openboard-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Openboard
+  runAfterFinish: false
+  deleteAppDataOnUninstall: false

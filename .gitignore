@@ -1,0 +1,54 @@
+# Local board libraries, media, credentials, and browser state
+/data/
+/.cache/
+/credentials/
+/profiles/
+/userData/
+/backups/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.dpapi
+*.openboard.zip
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.key
+*.log
+
+# Build outputs and third-party dependencies
+/node_modules/
+/build/
+/release/
+/dist/
+/coverage/
+/playwright-report/
+/test-results/
+
+# Workspace-specific handoff records and local-only QA tools
+/AGENTS.md
+/PROJECT.md
+/HANDOFF.md
+/TEST_RESULTS.md
+/design-audit/
+/tests/live-desktop.mjs
+/tests/prepare-internet.mjs
+/tests/verify-internet.mjs
+/tests/finish-internet.mjs
+/tests/burrow-native.mjs
+/tests/burrow-browser.mjs
+
+# Editor/OS artifacts
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+/profile/
+private-test-control.json
+library-location.json

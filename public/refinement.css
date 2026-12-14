@@ -1,0 +1,45 @@
+/* Refinement: contextual type controls and a content-first presentation surface. */
+.note-typography{display:grid;grid-template-columns:1fr 1fr;gap:0 9px;margin:0 0 4px}
+.note-typography .field:first-child{grid-column:1/-1}
+.note-typography select{min-width:0;text-overflow:ellipsis}
+#inline-format-toolbar{position:fixed;z-index:95;display:flex;align-items:center;gap:2px;background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:4px;box-shadow:0 3px 10px #0002;max-width:min(96vw,400px);flex-wrap:wrap}
+#inline-format-toolbar[hidden]{display:none}
+#inline-format-toolbar button{min-width:29px;width:31px;min-height:31px;padding:4px 5px;border:0;border-radius:5px;font-size:14px;background:transparent}
+#inline-format-toolbar button:hover{background:var(--hover)}
+#inline-format-toolbar button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-text)}
+#inline-format-toolbar .inline-divider{height:24px;width:1px;background:var(--line);margin:0 2px}
+#inline-format-toolbar button[data-note-command=removeFormat]{font-size:12px;color:var(--muted)}
+#present-board{display:flex;align-items:center;justify-content:center;gap:5px;flex:none;min-width:34px;width:auto;min-height:34px;padding:5px 8px;color:var(--muted)}
+#present-board svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+@media(max-width:1400px){#present-board span{display:none}#present-board{width:34px;padding:5px}}
+#presentation-sequence{border:1px solid var(--line);border-radius:9px;max-height:min(42vh,360px);overflow:auto;background:var(--surface);margin-top:16px}
+.present-row{display:grid;grid-template-columns:27px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;border-bottom:1px solid var(--line)}
+.present-row:last-child{border:0}
+.present-row .slide-num{color:var(--subtle);font-size:12px;font-variant-numeric:tabular-nums}
+.present-row.chosen .slide-num{color:var(--accent-text);font-weight:650}
+.present-row label{display:flex;align-items:center;gap:9px;margin:0;font-size:13px;color:var(--ink);min-width:0}
+.present-row label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.present-row label input{width:17px;height:17px;margin:0;flex:none}
+.present-row .slide-order{display:flex;gap:4px}
+.present-row .slide-order button{width:28px;min-width:28px;min-height:28px;padding:2px;font-size:16px}
+.present-empty{padding:16px 18px}
+.present-empty p{margin:5px 0 0;color:var(--muted)}
+#presentation-controls{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:8px 10px 8px 14px;z-index:70;background:var(--raised);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);max-width:calc(100% - 24px)}
+#presentation-controls[hidden]{display:none}
+.present-caption{display:flex;flex-direction:column;gap:3px;min-width:80px;max-width:min(360px,35vw)}
+#present-count{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}#present-title{font-size:14px;line-height:1.2;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.present-controls{display:flex;align-items:center;gap:5px;flex:none}
+.present-controls button{height:34px;min-height:34px;min-width:34px;padding:4px 9px}
+#present-prev,#present-next{font-size:21px;padding:0}
+.present-divider{height:18px;width:1px;background:var(--line);margin:0 3px}
+#present-exit{color:var(--accent-text);background:var(--accent-soft);border-color:transparent}
+.presentation-active #library,.presentation-active #library-resize,.presentation-active #library-dismiss,.presentation-active #topbar,.presentation-active #creation-bar,.presentation-active #tools,.presentation-active #zoom-tools,.presentation-active #overview,.presentation-active #inspector,.presentation-active #canvas-hint,.presentation-active #selection-tools,.presentation-active #selection-frame,.presentation-active #production-selection,.presentation-active #production-undo-transfer,.presentation-active #inline-format-toolbar,.presentation-active #empty-state,.presentation-active #onboarding-coach,.presentation-active .section-move,.presentation-active .section-resize,.presentation-active .section-title button,.presentation-active .resize-handle,.presentation-active .connections [data-connection],.presentation-active #label-filter-chip{display:none!important}
+.presentation-active #canvas{top:0!important;left:0!important;right:0!important;bottom:0!important;cursor:grab;background-image:none!important}
+.presentation-active #canvas.hand{cursor:grabbing}
+.presentation-active .board-item{cursor:default;box-shadow:0 2px 10px #0000000c}
+.presentation-active .board-item .item-grip svg{visibility:hidden}
+.presentation-active .board-item .item-body{cursor:default;user-select:none}
+.presentation-active .board-item .feature-body input,.presentation-active .board-item .feature-body button:not(.link-preview button){pointer-events:none}
+@media(max-width:600px){#presentation-controls{gap:6px;padding:6px 7px}.present-caption{max-width:30vw;min-width:56px}#present-title{font-size:12px}.present-controls{gap:3px}.present-controls button{padding:4px 6px;min-width:29px}}
+
+.inline-format-active #selection-tools,.inline-format-active #production-selection{display:none!important}

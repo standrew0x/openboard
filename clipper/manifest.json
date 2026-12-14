@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Openboard Clipper",
+  "version": "1.12.0",
+  "description": "Save selected text and media links to your local Openboard library.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_title": "Save to Openboard",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  }
+}

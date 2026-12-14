@@ -1,0 +1,39 @@
+/* Image editor: a focused, reversible media workspace rather than a new UI theme. */
+#dialog.image-editor-open{width:min(1040px,calc(100vw - 36px));max-width:none;padding:22px}
+.image-edit-intro{margin:-2px 0 16px}
+.image-edit-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,230px);gap:18px;align-items:start}
+.image-edit-main,.image-edit-controls{min-width:0}
+.image-edit-preview-bar{height:32px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:var(--muted);font-size:11px}
+.image-edit-preview-bar button{font-size:11px;min-height:30px;padding:6px 10px}
+.image-edit-preview-bar button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent)}
+.image-edit-stage{height:clamp(200px,45dvh,520px);min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:7px;background:#181b20;padding:5px}
+.image-editor-open #annotation-canvas{max-height:min(48dvh,520px);max-width:100%;width:auto;height:auto;display:block;touch-action:none;margin:0;background:#181b20}
+.image-editor-open #annotation-canvas[data-mode=preview]{cursor:default}
+.image-editor-open #annotation-canvas[data-mode=crop]{cursor:crosshair}
+.image-edit-main #rotation-status{text-align:center;margin:8px 0 0;font-variant-numeric:tabular-nums}
+#image-editor-unavailable{color:#d7dce5;padding:18px;text-align:center;font-size:12px}
+.image-edit-controls{display:flex;flex-direction:column;gap:13px;max-height:57dvh;overflow:auto;scrollbar-width:thin;padding:0 2px}
+.image-edit-section{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.image-edit-section-head{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.image-edit-section-head strong{font-size:12px;color:var(--ink)}
+.image-editor-open button.image-edit-text{color:var(--accent-text);background:transparent;border:0;min-height:22px;padding:2px 4px;font-size:11px}
+.image-editor-open button.image-edit-text:hover{background:var(--accent-soft)}
+.image-editor-open .image-adjust-row{display:grid;grid-template-columns:1fr auto;gap:2px;margin:9px 0 0;color:var(--ink);font-size:11px;font-weight:500}
+.image-adjust-row output{font:500 11px/1.4 'Segoe UI Variable','Segoe UI',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.image-editor-open .image-adjust-row input[type=range]{grid-column:1/-1;appearance:auto;width:100%;margin:0;padding:0;height:22px;min-height:22px;background:transparent;border:0;accent-color:var(--accent);cursor:ew-resize}
+.image-edit-section label:not(.image-adjust-row){display:block;font-size:11px;margin:7px 0 0;color:var(--muted)}
+.image-edit-section select{width:100%;margin-top:4px!important;min-height:30px!important;padding:5px 6px!important;font-size:11px!important}
+.image-markup-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:end}
+.image-markup-controls input[type=color]{display:block;width:100%;height:30px;background:var(--field);border:1px solid var(--line);margin-top:4px;border-radius:5px;padding:3px}
+.image-markup-controls button,#crop-reset{width:100%;font-size:11px;min-height:30px;margin-top:5px}
+.image-markup-controls button{grid-column:1/-1}
+.image-editor-open .image-edit-actions{display:grid;grid-template-columns:auto 1fr auto auto;gap:7px;align-items:center;margin:17px 0 0}
+.image-editor-open .image-edit-actions button{font-size:12px;white-space:nowrap}
+.image-editor-open [hidden]{display:none!important}
+#media-review-stage>canvas.media-review-annotation{width:100%;height:100%;min-height:0;object-fit:contain}
+#media-review-frame{display:flex;align-items:center;gap:8px;margin:8px 0 0;flex-wrap:wrap}
+#media-review-frame button{font-size:11px;min-height:29px}
+#media-review-frame span{font-size:10px;color:var(--muted);line-height:1.4}
+#media-review-frame[hidden]{display:none!important}
+@media(max-width:760px){#dialog.image-editor-open{padding:13px}.image-edit-layout{grid-template-columns:1fr;gap:12px}.image-edit-controls{max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.image-editor-open #annotation-canvas{max-height:32dvh}.image-edit-stage{height:clamp(130px,32dvh,400px);min-height:0}.image-editor-open .image-edit-actions{grid-template-columns:auto auto auto;justify-content:space-between}.image-editor-open .image-edit-actions>span{display:none}}
+@media(max-width:450px){.image-edit-controls{display:flex}.image-editor-open .image-edit-actions{grid-template-columns:1fr 1fr}.image-editor-open .image-edit-actions button:first-child{grid-column:1/-1}}

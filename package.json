@@ -1,0 +1,55 @@
+{
+  "name": "openboard-local",
+  "version": "1.12.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/server.test.mjs tests/token-store.test.mjs tests/previews.test.mjs tests/burrow.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:desktop": "node tests/desktop.mjs",
+    "desktop": "electron desktop/main.cjs",
+    "test:embeds": "node tests/embeds.mjs",
+    "build:windows": "node scripts/prepare-installer.mjs && electron-builder --win nsis --x64 --publish never",
+    "test:features": "node tests/features.mjs",
+    "test:clipper": "node tests/clipper.mjs",
+    "test:packaged": "node tests/packaged.mjs",
+    "test:studio": "node tests/studio.mjs",
+    "test:controls": "node tests/controls.mjs",
+    "test:startup": "node --test tests/startup.test.mjs",
+    "test:interaction": "node tests/interaction.mjs",
+    "test:geometry": "node --test tests/geometry.test.mjs",
+    "test:phase-two": "node tests/phase-two.mjs",
+    "test:onboarding": "node tests/onboarding.mjs",
+    "test:phase-three-root": "node tests/phase-three-root.mjs",
+    "test:phase-media": "node tests/phase-media.mjs",
+    "test:performance": "node tests/performance.mjs",
+    "test:production": "node tests/production.mjs",
+    "test:refinement": "node tests/refinement.mjs",
+    "test:phase-four-media": "node tests/phase-four-media.mjs",
+    "test:history-search": "node tests/history-search.mjs",
+    "test:smart-layout": "node --test tests/smart-layout.test.mjs",
+    "test:canvas-phase-four": "node tests/canvas-phase-four.mjs"
+  },
+  "dependencies": {
+    "@ngrok/ngrok": "^1.5.2",
+    "busboy": "^1.6.0",
+    "express": "^5.1.0",
+    "htmlparser2": "12.0.0",
+    "ipaddr.js": "2.5.0",
+    "sanitize-html": "^2.17.0",
+    "yauzl": "^3.2.0",
+    "yazl": "3.3.1"
+  },
+  "devDependencies": {
+    "electron-builder": "26.18.0",
+    "playwright": "^1.56.0",
+    "electron": "45.2.2"
+  },
+  "main": "desktop/main.cjs",
+  "description": "Personal local-first visual boards with protected view-only sharing",
+  "author": "Openboard"
+}
