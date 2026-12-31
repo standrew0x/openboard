@@ -1,6 +1,6 @@
 import { visibleHeight,isHidden } from './board-view.js';
 import { boundsOf } from './geometry.js';
-const kindName={text:'Note',image:'Image',video:'Video',link:'Link',column:'Column',board:'Nested board',tasks:'Checklist'};
+const kindName={text:'Note',image:'Image',video:'Video',audio:'Audio',link:'Link',column:'Column',board:'Nested board',tasks:'Checklist'};
 const date=value=>value?new Date(value).toLocaleString():'Unknown date';
 const cardText=i=>String(i.title||i.caption||(i.type==='text'?i.html?.replace(/<[^>]*>/g,' '):'')||kindName[i.type]||'Card').replace(/\s+/g,' ').trim().slice(0,100);
 const compare=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -21,7 +21,7 @@ function paint(canvas,board){
  for(const s of sections)rect(s,dark?'#3b4654':'#dde4ee',dark?'#566579':'#bdc9d8');
  const live=new Map(cards.map(i=>[i.id,i]));ctx.strokeStyle=dark?'#798da5':'#8d9bad';ctx.lineWidth=1;
  for(const line of board.connections||[]){const a=live.get(line.from),b=live.get(line.to);if(!a||!b)continue;ctx.beginPath();ctx.moveTo(x+(a.x+a.w/2)*z,y+(a.y+a.h/2)*z);ctx.lineTo(x+(b.x+b.w/2)*z,y+(b.y+b.h/2)*z);ctx.stroke();}
- for(const i of cards){const media=['image','video','link'].includes(i.type),fill=media?(dark?'#526278':'#b8c8d8'):(i.color==='#ffffff'?(dark?'#434a55':'#fff'):i.color);rect(i,fill,dark?'#626b78':'#b6c0cc');const width=i.w*z,height=visibleHeight(i)*z;if(width>40&&height>18){const X=x+i.x*z,Y=y+i.y*z;ctx.save();ctx.beginPath();ctx.rect(X+3,Y+3,width-6,height-6);ctx.clip();ctx.font='10px Segoe UI';ctx.fillStyle=(dark&&i.color==='#ffffff')||media&&dark?'#f0f3f7':'#344050';ctx.textAlign='left';ctx.fillText(media?(kindName[i.type]||'Card'):cardText(i),X+6,Y+13,Math.max(1,width-12));ctx.restore();}}
+ for(const i of cards){const media=['image','video','audio','link'].includes(i.type),fill=media?(dark?'#526278':'#b8c8d8'):(i.color==='#ffffff'?(dark?'#434a55':'#fff'):i.color);rect(i,fill,dark?'#626b78':'#b6c0cc');const width=i.w*z,height=visibleHeight(i)*z;if(width>40&&height>18){const X=x+i.x*z,Y=y+i.y*z;ctx.save();ctx.beginPath();ctx.rect(X+3,Y+3,width-6,height-6);ctx.clip();ctx.font='10px Segoe UI';ctx.fillStyle=(dark&&i.color==='#ffffff')||media&&dark?'#f0f3f7':'#344050';ctx.textAlign='left';ctx.fillText(media?(kindName[i.type]||'Card'):cardText(i),X+6,Y+13,Math.max(1,width-12));ctx.restore();}}
 }
 export function initHistoryWorkspace(c){
  const {state,$,viewing,modal,head,escape:esc,toast,api,request,flush,openBoard}=c;
@@ -84,7 +84,7 @@ function appendHighlight(parent,text,query){
 }
 export function createLibraryPalette(c){
  const {state,$,viewing,modal,head,escape:esc,toast,api,flush,navigate,jump,sections,fit,revealItem}=c;
- const commands=[['New board','new-board'],['Add text note','add-note'],['Add media','add-media'],['Add link','add-link'],['Add section','add-section'],['Fit all content','fit'],['Fit selection','@fit'],['Toggle properties','header-properties'],['Focus mode','focus-mode'],['Present board','present-board'],['Appearance','appearance'],['Workspace settings','settings'],['Run tutorial again','@tutorial'],['Share board','share'],['Back up board','backup'],['Export board','export-board'],['Board options','board-options'],['Project tools, templates and saved views','production-menu'],['Version history','@history']];
+ const commands=[['New board','new-board'],['Add text note','add-note'],['Add media','add-media'],['Add link','add-link'],['Browse Burrow references','burrow-toggle'],['Add section','add-section'],['Fit all content','fit'],['Fit selection','@fit'],['Toggle properties','header-properties'],['Focus mode','focus-mode'],['Present board','present-board'],['Appearance','appearance'],['Workspace settings','settings'],['Run tutorial again','@tutorial'],['Share board','share'],['Back up board','backup'],['Export board','export-board'],['Board options','board-options'],['Project tools, templates and saved views','production-menu'],['Version history','@history']];
  function open(){
  if(viewing||!state.board)return;
  modal(head('Find or run a command')+'<div class="library-palette"><label class="sr-only" for="content-search">Search board content</label><div class="library-search-field"><span aria-hidden="true">⌕</span><input id="content-search" type="search" placeholder="Search boards, cards, notes or actions…" aria-label="Search board content" autofocus aria-controls="search-results"></div><div class="library-search-filters"><label>Scope<select id="search-scope" aria-label="Search scope"><option value="all">All boards</option><option value="current">This board</option></select></label><label>Type<select id="search-kind" aria-label="Result type"><option value="all">All results</option><option value="board">Boards</option><option value="card">Cards</option><option value="section">Sections</option><option value="command">Commands</option></select></label><span id="search-state" role="status"></span></div><div id="search-results" class="command-results" aria-label="Search results"></div><p class="palette-hint"><kbd>↑</kbd> <kbd>↓</kbd> to navigate · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p></div>');

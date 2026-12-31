@@ -1,0 +1,94 @@
+/* 1.13 look: ink and paper with one lime spark. Only app chrome is styled here; what is stored on a board keeps its own colors and typeface. */
+@font-face{font-family:Geist;src:url(/static/fonts/Geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{
+ --ink:#17191c;--muted:#5d6168;--subtle:#7c8088;--line:#e2e3e6;--paper:#e9eaec;--canvas:#f2f3f4;--grid:#cfd1d5;--surface:#fff;--card:#fff;--raised:#fff;--rail-surface:#e9eaec;--field:#f3f4f5;--hover:#dfe1e4;
+ --accent:#17191c;--accent-text:#17191c;--accent-soft:#dcf58a;--spark:#c6f135;--solid:#17191c;--solid-ink:#fff;--solid-hover:#34383e;
+ --shadow:0 1px 2px #1012150f,0 8px 24px #10121514;--map-card:#a9adb4;--map-region:#e2e4e7;--map-view:#c6f13530
+}
+:root[data-theme=dark]{
+ --ink:#eceef0;--muted:#a4a8af;--subtle:#8a8f97;--line:#2e3136;--paper:#0f1012;--canvas:#17191c;--grid:#33373d;--surface:#17191c;--card:#212429;--raised:#212429;--rail-surface:#0f1012;--field:#191b1f;--hover:#2b2f35;
+ --accent:#c6f135;--accent-text:#d3f56a;--accent-soft:#333f14;--solid:#c6f135;--solid-ink:#17191c;--solid-hover:#d6f76b;
+ --shadow:0 1px 2px #0006,0 10px 30px #00000059;--map-card:#5b6069;--map-region:#2b2f35;--map-view:#c6f13526
+}
+body,button,input,select,textarea,dialog h2,#board-title,#empty-state h1{font-family:Geist,'Segoe UI Variable','Segoe UI',sans-serif}
+/* Stored writing keeps the face it was written in. */
+.item-body{font-family:'Segoe UI Variable','Segoe UI',sans-serif}
+html,body{background:var(--paper)}
+
+/* The board is a sheet resting on the app, so the rail needs no divider. */
+#workspace{margin:8px 8px 8px 0;border-radius:14px;background:var(--canvas);box-shadow:0 0 0 1px var(--line)}
+.library-closed #workspace{margin-left:8px}
+.viewer #workspace,.focus-mode #workspace{margin:0;border-radius:0;box-shadow:none}
+#library-resize{border-right-color:transparent;background:transparent}
+#library-resize:hover,#library-resize:focus-visible{background:var(--line);border-right-color:transparent}
+
+/* Buttons */
+button{border-radius:9px;font-weight:500}
+button.primary,button.primary:hover,#header-actions #share,#header-actions #share:hover,#library #new-board,#library #new-board:hover{background:var(--solid);border-color:transparent;color:var(--solid-ink)}
+button.primary:hover,#header-actions #share:hover,#library #new-board:hover{background:var(--solid-hover)}
+#library #new-board{box-shadow:none;font-weight:550;border-radius:10px}
+.icon-button{border-radius:8px}
+
+/* Rail */
+#library .brand{font-weight:600;letter-spacing:-.6px}
+.board-link{border-radius:8px}
+.board-link.active,.board-link.active:hover{background:var(--raised);color:var(--ink);box-shadow:0 1px 2px #10121514,0 0 0 1px var(--line);font-weight:550}
+.board-link.active svg{color:var(--ink)}:root[data-theme=dark] .board-link.active svg{color:var(--accent)}
+.board-link.active small{color:var(--muted)}
+.library-command kbd{font-family:inherit;background:transparent}
+
+/* Header: one filled action, everything else quiet until hovered */
+#topbar{background:var(--surface);height:60px}
+#canvas,.viewer #canvas{inset:60px 0 0}
+#header-actions button,#present-board,#review-gallery{border-color:transparent;background:transparent;color:var(--muted);font-size:calc(12px * var(--ui-scale))}
+#header-actions button:hover,#present-board:hover,#review-gallery:hover{background:var(--hover);color:var(--ink)}
+#header-actions #share{border-radius:999px;padding:6px 14px;margin:0 4px}
+#board-title{font-weight:600;letter-spacing:-.4px}
+
+/* Floating tools */
+.floating,#creation-bar{border-radius:13px;border-color:var(--line);box-shadow:var(--shadow)}
+#creation-bar button,.toolbar button{border-radius:9px}
+.toolbar button.active{background:var(--solid);color:var(--solid-ink)}
+.toolbar button.active:hover{background:var(--solid-hover);color:var(--solid-ink)}
+#minimap{border-radius:9px}
+#selection-tools,#selection-menu,#inline-format-toolbar{border-radius:12px}
+#inspector{border-radius:14px}
+
+/* Cards */
+.board-item{border-radius:12px;box-shadow:0 1px 2px #1012150d,0 4px 14px #1012150a}
+.media-body img,.annotated-image,.media-body video{border-radius:9px}
+.canvas-section{border-radius:16px}
+.selection-handle,.resize-handle{border-radius:4px}
+.load-embed span{background:var(--solid);color:var(--solid-ink)}
+.board-item.colored-note .open-link,.board-item.colored-note .open-nested{color:#17191c}
+.board-item.colored-note.selected,.board-item.colored-note.editing{--accent:#17191c}
+:root[data-theme=dark] .board-item.colored-note.selected,:root[data-theme=dark] .board-item.colored-note.editing{outline-color:#c6f135}
+
+/* Dialogs */
+dialog{border-radius:18px;box-shadow:0 24px 80px #10121540}
+dialog input:not([type=checkbox]),dialog select,dialog textarea{border-radius:9px}
+#toast{border-radius:11px}
+@media(max-width:760px){#workspace,.library-closed #workspace{margin:0;border-radius:0}#topbar{height:61px}.viewer #canvas,#canvas{top:61px}}
+@media(min-width:761px){#workspace:has(#inspector:not([hidden])) #inspector{max-height:calc(100dvh - 318px)}#workspace:has(#inspector:not([hidden])):has(#minimap[hidden]) #inspector{max-height:calc(100dvh - 216px)}}
+#creation-bar .command-icon{color:inherit}
+progress{accent-color:var(--ink)}:root[data-theme=dark] progress{accent-color:var(--accent)}
+.inspector-group #edit-note{background:var(--field);color:var(--ink)}.inspector-group #edit-note:hover{background:var(--hover)}
+#color-controls button.active{outline-color:var(--accent)}
+
+/* Every plain button follows the theme. Older sheets below this one set fixed light colors. */
+button{background:var(--surface);border-color:var(--line);color:var(--ink)}
+dialog .feature-grid button,dialog .actions button:not(.primary),dialog .annotation-tools button{background:var(--field);border-color:var(--line);color:var(--ink)}
+dialog .feature-grid button:hover,dialog .actions button:not(.primary):hover,dialog .annotation-tools button:hover{background:var(--hover);color:var(--ink)}
+dialog .dialog-head .icon-button{background:transparent;border-color:transparent;color:var(--muted)}dialog .dialog-head .icon-button:hover{background:var(--hover);color:var(--ink)}
+dialog button.danger:not(.primary):hover,#selection-menu button[data-command=remove]:hover{background:color-mix(in srgb,var(--danger) 16%,transparent)!important;color:var(--danger)!important}
+#selection-menu button:hover{background:var(--hover);color:var(--ink)}
+#selection-menu button:has(kbd){justify-content:space-between;gap:28px}
+#selection-menu kbd{font:inherit;font-weight:400;color:var(--subtle)}
+.chevron{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 140ms ease-out}
+[aria-expanded=false]>.chevron{transform:rotate(-90deg)}
+.media-summary,.media-summary[data-video]{background-color:var(--field);border-color:transparent}
+#snap-toggle svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#selection-menu [data-command=remove] kbd{color:inherit}
+.board-link small,.board-row-menu{color:var(--muted)}
+dialog::backdrop{background:#0b0c0e73}
+.trash-row{border-color:var(--line)}

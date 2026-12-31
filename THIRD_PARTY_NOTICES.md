@@ -23,3 +23,7 @@ The ngrok SDK license does not remove the ngrok service's account requirements, 
 The Windows installer also bundles Node.js 24.15.0 with its complete matching license notices in resources/runtime/LICENSE-node.txt. electron-builder 26.18.0 (MIT) and NSIS are build/installation tooling; their notices remain in the build dependencies. The installer is not code-signed. No board data or ngrok credentials are packaged.
 
 Version 1.4 uses the existing dependencies for its new features. Annotation, connectors, the clipper and OOXML export are original application code. PNG/PDF rendering uses the already-bundled Electron/Chromium runtime. No external clipping, export, collaboration or annotation service is required. The isolated Playwright browser download is development-only and is excluded from the installer.
+
+## Geist
+
+The interface typeface, public/fonts/Geist.woff2, is Copyright 2024 The Geist Project Authors and licensed under the SIL Open Font License 1.1. The license is included as public/fonts/Geist-OFL.txt.

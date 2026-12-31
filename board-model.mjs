@@ -82,6 +82,8 @@ export const allItems = board => [...board.items, ...(board.trash || [])];
 export function publicBoard(board) {
   const {trash, ...copy} = structuredClone(board);
   const ids = new Set(copy.items.map(i=>i.id));
+  // Which Burrow reference a card came from is for the owner only.
+  for (const item of copy.items) delete item.origin;
   copy.connections = (copy.connections || []).filter(c=>ids.has(c.from)&&ids.has(c.to));
   return copy;
 }

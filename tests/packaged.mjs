@@ -1,4 +1,4 @@
-import {skipOnboarding} from './skip-onboarding.mjs';
+import {skipOnboarding,openTools} from './skip-onboarding.mjs';
 import { _electron } from 'playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -10,7 +10,7 @@ await fs.mkdir(run,{recursive:true});const source=path.join(run,'original.mp4');
 const env={...process.env,PATH:process.env.SystemRoot+'\\System32',NGROK_AUTHTOKEN:'',OPENBOARD_PORT:'49631',OPENBOARD_VIEW_PORT:'49632',OPENBOARD_DATA:path.join(run,'library'),OPENBOARD_DESKTOP_PROFILE:path.join(run,'profile'),OPENBOARD_CREDENTIAL_DIR:path.join(run,'credentials')};
 let desktop,page,launchCount=0;const report={checks:[],errors:[]};const check=s=>{report.checks.push(s);console.log('PASS',s);};
 async function launch(){desktop=await _electron.launch({executablePath:path.join(distribution,'Openboard.exe'),args:[],env});page=await desktop.firstWindow();page.on('pageerror',e=>report.errors.push(e.message));if(!launchCount++){await page.locator('#onboard-next').waitFor({timeout:20000});await page.screenshot({path:path.join(run,'packaged-welcome.png'),animations:'disabled'});await page.locator('#onboard-skip').click();check('Packaged Windows first launch presents optional setup and allows a clean skip');}else{await page.getByText('Saved on this computer',{exact:true}).waitFor({timeout:20000});assert.equal(await page.locator('#dialog').isVisible(),false);check('Packaged Windows restart does not show dismissed onboarding');}await page.getByText('Saved on this computer',{exact:true}).waitFor({timeout:20000});}
-async function quit(){const closed=desktop.waitForEvent('close');await page.getByRole('button',{name:'Quit Openboard',exact:true}).click();await page.getByRole('button',{name:'Save & quit',exact:true}).click();await closed;desktop=null;await new Promise(r=>setTimeout(r,500));await assert.rejects(fetch(base+'/api/health',{signal:AbortSignal.timeout(1000)}));}
+async function quit(){const closed=desktop.waitForEvent('close');await openTools(page);await page.getByRole('button',{name:'Quit Openboard',exact:true}).click();await page.getByRole('button',{name:'Save & quit',exact:true}).click();await closed;desktop=null;await new Promise(r=>setTimeout(r,500));await assert.rejects(fetch(base+'/api/health',{signal:AbortSignal.timeout(1000)}));}
 try{
  const modules=await promisify(execFile)(path.join(distribution,'resources','runtime','node.exe'),['--input-type=module','-e',"import {DatabaseSync} from 'node:sqlite';await import('@ngrok/ngrok');console.log(process.version+' sqlite and ngrok available');"],{cwd:path.join(distribution,'resources','app'),windowsHide:true});report.runtime=modules.stdout.trim();
  await launch();assert.equal(await desktop.evaluate(({app})=>app.isPackaged),true);check('Packaged Openboard starts its bundled Node service with no system Node on PATH');

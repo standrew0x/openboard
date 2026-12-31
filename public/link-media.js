@@ -7,12 +7,13 @@ export function clearLinkMedia(node){
   for(const media of container.querySelectorAll('video')){media.pause();media.removeAttribute('src');media.load();}
   container.replaceChildren();container.hidden=true;delete container.dataset.key;delete container.dataset.url;delete container.dataset.embedActive;
 }
-export function renderLinkMedia(node,item) {
+// `still` is the zoomed-out form: the picture only, without players or website frames.
+export function renderLinkMedia(node,item,still=false) {
   const preview=cleanPreview(item.preview)||{},spec=embedSpec(preview.canonical||item.url)||embedSpec(item.url);
   const container=node.querySelector('.link-preview');
   if(!container)return;
   const direct=preview.kind&&preview.media?{kind:preview.kind,media:preview.media}:spec;
-  const key=JSON.stringify([item.url,Boolean(item.preview),preview.image,direct?.kind,direct?.media,spec?.frame]);
+  const key=JSON.stringify([still,item.url,Boolean(item.preview),preview.image,direct?.kind,direct?.media,spec?.frame]);
   if(container.dataset.key===key)return;
   if(container.dataset.url===item.url&&container.querySelector('iframe,video'))return;
   clearLinkMedia(node);container.dataset.key=key;container.dataset.url=item.url;
@@ -21,7 +22,12 @@ export function renderLinkMedia(node,item) {
   const unavailable=()=>{
     const message=document.createElement('p');message.className='preview-unavailable';message.textContent='Preview unavailable. You can still open the original.';container.append(message);
   };
-  if(direct?.kind==='image'){
+  if(still){
+    const source=direct?.kind==='image'?direct.media:image;
+    if(source){const img=document.createElement('img');img.src=source;img.alt=item.title||'Link preview';img.loading='lazy';img.referrerPolicy='no-referrer';img.draggable=false;img.onerror=()=>img.remove();container.append(img);}
+    else if(direct?.kind==='video'){const video=document.createElement('video');video.preload='metadata';video.muted=true;video.src=direct.media;container.append(video);}
+    else container.hidden=true;
+  }else if(direct?.kind==='image'){
     const img=document.createElement('img');img.src=direct.media;img.alt=item.title||'Linked image';img.loading='lazy';img.referrerPolicy='no-referrer';img.draggable=false;img.onerror=()=>{img.remove();unavailable();};container.append(img);
   }else if(direct?.kind==='video'){
     const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=direct.media;if(image)video.poster=image;

@@ -46,17 +46,33 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
     const result=await response.json();if(!response.ok)throw Error(result.error||'The originals could not be linked.');return result;
   });
   ipcMain.handle('openboard:reveal-original',async(event,id)=>{
-    if(!trusted(event)||typeof id!=='string'||!/^[a-f0-9]{64}\.(?:png|jpg|gif|webp|avif|mp4|m4v|mov|webm)$/.test(id))throw Error('Use the Openboard window to reveal an original media file.');
+    if(!trusted(event)||typeof id!=='string'||!/^[a-f0-9]{64}\.(?:png|jpg|gif|webp|avif|mp4|m4v|mov|webm|mp3|wav|m4a|aac|ogg|opus|flac)$/.test(id))throw Error('Use the Openboard window to reveal an original media file.');
     const bootstrap=await(await fetch(origin+'/api/bootstrap')).json();
     const response=await fetch(origin+'/api/media/'+id+'/info',{headers:{'X-Openboard-Key':bootstrap.key}});
     const info=await response.json();
     if(!response.ok||info.storage!=='linked'||!info.available||typeof info.sourcePath!=='string'||!path.isAbsolute(info.sourcePath))throw Error('The linked original is unavailable. Relink it, then try again.');
     shell.showItemInFolder(info.sourcePath);
   });
+  // Started from this window rather than the background service, so Windows lets Burrow come to the front.
+  ipcMain.handle('openboard:open-burrow',async(event,key)=>{
+    if(!trusted(event)||key!==undefined&&(typeof key!=='string'||!/^[a-f0-9]{64}-[1-9][0-9]{0,15}$/.test(key)))throw Error('Use the Openboard window to open Burrow.');
+    const bootstrap=await(await fetch(origin+'/api/bootstrap')).json();
+    const response=await fetch(origin+'/api/burrow/open',{method:'POST',headers:{'Content-Type':'application/json','X-Openboard-Key':bootstrap.key},body:JSON.stringify({key})});
+    const target=await response.json();if(!response.ok)return {error:target.error||'Burrow could not be opened.'};
+    if(target.exe){
+      if(!path.isAbsolute(target.exe)||path.basename(target.exe).toLowerCase()!=='burrow.exe')return {error:'Burrow could not be opened.'};
+      return new Promise(resolve=>{const child=spawn(target.exe,target.args,{cwd:path.dirname(target.exe),detached:true,stdio:'ignore'});child.once('error',()=>resolve({error:'Burrow could not be opened. Open it yourself, then try again.'}));child.once('spawn',()=>{child.unref();resolve({opened:true});});});
+    }
+    const programs='Microsoft/Windows/Start Menu/Programs/Burrow.lnk';
+    const shortcut=[process.env.APPDATA,process.env.ProgramData].filter(Boolean).map(folder=>path.join(folder,programs)).find(file=>fs.existsSync(file));
+    if(!shortcut||await shell.openPath(shortcut))return {error:'Openboard couldn’t find Burrow on this computer. Open Burrow yourself.'};
+    return {opened:true};
+  });
   app.whenReady().then(async()=>{
     await ensureServer();
-    session.defaultSession.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));
-    session.defaultSession.setPermissionCheckHandler(()=>false);
+    // Only the microphone, only for Openboard's own page. Embedded sites and every other permission stay blocked.
+    session.defaultSession.setPermissionRequestHandler((contents,permission,callback,details)=>callback(permission==='media'&&contents===window?.webContents&&details.isMainFrame&&details.requestingUrl===origin+'/'&&details.mediaTypes?.length===1&&details.mediaTypes[0]==='audio'));
+    session.defaultSession.setPermissionCheckHandler((contents,permission,requesting,details)=>permission==='media'&&details.mediaType==='audio'&&details.isMainFrame&&requesting.replace(/\/$/,'')===origin);
     window=new BrowserWindow({width:1440,height:960,minWidth:760,minHeight:560,title:'Openboard',autoHideMenuBar:true,show:false,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,allowRunningInsecureContent:false}});
     window.webContents.on('will-navigate',(event,url)=>{if(url!==origin+'/')event.preventDefault();});
     window.webContents.on('will-attach-webview',event=>event.preventDefault());

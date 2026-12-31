@@ -9,13 +9,17 @@ files:
   - public/**/*
   - server.mjs
   - token-store.mjs
+  - database.mjs
   - preview.mjs
   - board-model.mjs
   - clipper.mjs
   - burrow-bridge.mjs
+  - burrow-library.mjs
   - text-export.mjs
   - production-transfer.mjs
   - library-search.mjs
+  - speech.mjs
+  - speech_worker.py
   - clipper/**/*
   - scripts/protect-token.ps1
   - package.json

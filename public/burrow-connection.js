@@ -5,10 +5,10 @@ export function initBurrowConnection({ $, api, request, modal, head, toast }) {
   trigger.innerHTML=uiIcon('board')+'<span>Connect Burrow</span>';
   $('sidebar-clipper').after(trigger);
   trigger.onclick=async()=>{
-    modal(`${head('Connect Burrow')}<p>Send videos and images from Burrow to a board on this computer. Burrow can list boards and add references; it cannot change existing cards.</p>
+    modal(`${head('Connect Burrow')}<p>Send videos and images from Burrow to a board on this computer. Burrow can list boards and add references; it cannot change existing cards. You can also browse your Burrow library here; Openboard only reads it and never changes it.</p>
       <button id="burrow-generate" class="primary">Generate connection code</button>
       <div id="burrow-code-panel" hidden><label>Connection code<input id="burrow-code" readonly autocomplete="off"></label>
-      <p class="small">In Burrow, choose Send to Openboard, then paste this code. It works once and expires in five minutes.</p><button id="burrow-copy">Copy code</button></div>
+      <p class="small">In Burrow, choose Openboard in the sidebar, then paste this code. It works once and expires in five minutes.</p><button id="burrow-copy">Copy code</button></div>
       <div id="burrow-error" class="dialog-error" role="alert"></div><div id="burrow-connections"></div>`);
     const refresh=async()=>{
       const connections=await api('/api/burrow/connections');

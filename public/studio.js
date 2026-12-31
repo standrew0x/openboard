@@ -6,6 +6,10 @@ const paths={
  column:'M3 4h18v16H3zM3 9h18M9 9v11M15 9v11',
  checklist:'M9 6h12M9 12h12M9 18h12m-18-12 2 2 3-4m-5 8 2 2 3-4m-5 8 2 2 3-4',
  board:'M3 4h7v16H3zM14 4h7v10h-7z',
+ burrow:'M3 20h18M5 20v-7a7 7 0 0 1 14 0v7M9 20v-6a3 3 0 0 1 6 0v6',
+ close:'m6 6 12 12M6 18 18 6',
+ film:'M3 5h18v14H3zM10 9l5 3-5 3z',
+ picture:'M3 4h18v16H3zM3 16l6-6 5 5 3-3 4 4M16 8h.01',
  connect:'M4 18 19 5M11 5h8v8M2 17h5v5H2z',
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  restore:'M4 4v6h6M4 10a9 9 0 1 1 1 9M12 7v6l4 2',
@@ -20,6 +24,7 @@ const paths={
  focus:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',
  exitFocus:'M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5',
  settings:'M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6',
+ repair:'M14 6a5 5 0 0 0-6 6l-5 5 4 4 5-5a5 5 0 0 0 6-6l-3 3-3-1-1-3z',
  panel:'M3 4h18v16H3zM15 4v16M17.5 8h1M17.5 11h1M17.5 14h1',
 };
 export const uiIcon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]||paths.board}"/></svg>`;
@@ -35,7 +40,7 @@ export function studioLibrary({state,$,icon,escape,openBoard,reset,order=b=>b,re
  for(const board of boards)if(!board.parentId||!byId.has(board.parentId))row(board);
  // Cyclic or imported relationships still have an accessible library entry.
  for(const board of boards)if(!seen.has(board.id)&&!boards.some(p=>folded.has(p.id)&&children(p.id).some(ch=>ch.id===board.id)))row(board);
- $('board-count').textContent=boards.length;$('board-list').innerHTML=rows.join('')||'<p class="library-empty">No matching boards.</p>';
+ $('board-count').textContent=boards.length;$('board-filter').hidden=!query&&boards.length<8;$('board-list').innerHTML=rows.join('')||'<p class="library-empty">No matching boards.</p>';
  const shortcuts=$('quick-boards');shortcuts.hidden=false;shortcuts.innerHTML=`<button id="pinned-boards" title="Pinned boards">☆ Pinned <small>${boards.filter(b=>pinned.has(b.id)).length}</small></button><button id="recent-boards" title="Recent boards">◷ Recent</button>`;$('pinned-boards').onclick=()=>quick('pinned');$('recent-boards').onclick=()=>quick('recent');
  for(const el of $('board-list').querySelectorAll('[data-board]'))el.onclick=()=>{reset();openBoard(el.dataset.board);};
  for(const el of $('board-list').querySelectorAll('[data-fold]'))el.onclick=()=>{folded.has(el.dataset.fold)?folded.delete(el.dataset.fold):folded.add(el.dataset.fold);writePref('folded-boards',[...folded]);studioLibrary({state,$,icon,escape,openBoard,reset,order,readPref,writePref,boardMenu,quick});};
@@ -46,6 +51,13 @@ export function initStudio({$}){
  setLibrary(localStorage.getItem('openboard-library-closed')===null?innerWidth<760:localStorage.getItem('openboard-library-closed')==='true');
  $('library-toggle').onclick=()=>setLibrary(!document.body.classList.contains('library-closed'));
  for(const id of ['library-close','library-dismiss'])$(id).onclick=()=>{setLibrary(true);$('library-toggle').focus();};
+ // Occasional tools live in one panel so the rail stays a list of boards.
+ const more=$('library-more'),panel=$('library-more-panel');
+ const setMore=open=>{panel.hidden=!open;more.setAttribute('aria-expanded',String(open));};
+ more.onclick=()=>setMore(panel.hidden);
+ panel.addEventListener('click',e=>{if(e.target.closest('button'))setMore(false);});
+ document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!e.target.closest('#library-more-panel,#library-more'))setMore(false);},{capture:true});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.stopImmediatePropagation();setMore(false);more.focus();}},{capture:true});
  for(const slot of document.querySelectorAll('[data-ui-icon]'))slot.innerHTML=uiIcon(slot.dataset.uiIcon);
  for(const [id,label]of [['add-note','Note'],['add-media','Media'],['add-link','Link']]){const span=document.createElement('span');span.textContent=label;$(id).append(span);}
  for(const [id,name]of [['export-board','export'],['backup','backup'],['restore','restore'],['help','help'],['quit','quit']])$(id).insertAdjacentHTML('afterbegin',uiIcon(name));

@@ -1,6 +1,6 @@
 {
   "name": "openboard-local",
-  "version": "1.12.0",
+  "version": "1.15.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/server.test.mjs tests/token-store.test.mjs tests/previews.test.mjs tests/burrow.test.mjs",
+    "test": "node --test tests/database.test.mjs tests/server.test.mjs tests/token-store.test.mjs tests/previews.test.mjs tests/burrow.test.mjs tests/burrow-library.test.mjs tests/speech.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:desktop": "node tests/desktop.mjs",
     "desktop": "electron desktop/main.cjs",
@@ -32,7 +32,10 @@
     "test:phase-four-media": "node tests/phase-four-media.mjs",
     "test:history-search": "node tests/history-search.mjs",
     "test:smart-layout": "node --test tests/smart-layout.test.mjs",
-    "test:canvas-phase-four": "node tests/canvas-phase-four.mjs"
+    "test:canvas-phase-four": "node tests/canvas-phase-four.mjs",
+    "test:audio-voice": "node tests/audio-voice.mjs",
+    "test:zoom-out": "node tests/zoom-out.mjs",
+    "test:burrow-panel": "node tests/burrow-panel.mjs"
   },
   "dependencies": {
     "@ngrok/ngrok": "^1.5.2",

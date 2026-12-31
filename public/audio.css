@@ -1,0 +1,13 @@
+.audio-player{flex:1;min-height:0;display:flex;align-items:center;gap:13px;padding:2px 16px 14px 14px;font-family:Geist,'Segoe UI Variable','Segoe UI',sans-serif}
+.audio-player .audio-toggle{flex:none;width:46px;height:46px;min-height:46px;padding:0;border:0;border-radius:50%;background:var(--solid);color:var(--solid-ink)}
+.audio-player .audio-toggle:hover{background:var(--solid-hover)}
+.audio-player .audio-toggle svg{width:22px;height:22px}
+.audio-main{flex:1;min-width:0}
+.audio-title{font-size:14px;font-weight:550;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:7px}
+.audio-row{display:flex;align-items:center;gap:10px}
+.audio-time{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+input.audio-seek{--played:0%;flex:1;min-width:0;height:16px;margin:0;padding:0;border:0;background:transparent;appearance:none;cursor:pointer}
+.audio-seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ink) var(--played),var(--line) var(--played))}
+:root[data-theme=dark] .audio-seek::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) var(--played),var(--line) var(--played))}
+.audio-seek::-webkit-slider-thumb{appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:var(--ink)}
+.audio-failed .audio-time{color:var(--danger)}

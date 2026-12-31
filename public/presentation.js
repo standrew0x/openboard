@@ -35,7 +35,7 @@ export function initPresentation(c){
   bar.innerHTML='<div class="present-caption"><span id="present-count" aria-live="polite"></span><strong id="present-title"></strong></div><div class="present-controls"><button id="present-prev" aria-label="Previous slide" title="Previous (←)">‹</button><button id="present-next" aria-label="Next slide" title="Next (→)">›</button><span class="present-divider"></span><button id="present-fit" title="Fit slide (F)" aria-label="Fit slide">Fit</button><button id="present-exit" title="Exit presentation (Esc)">Exit</button></div>';
   $('workspace').append(bar);
   let session=null,starting=false;
-  const pause=()=>{for(const v of $('world').querySelectorAll('video'))v.pause();};
+  const pause=()=>{for(const v of $('world').querySelectorAll('video,audio'))v.pause();};
   function fitSlide(){if(!session)return;const rect=$('canvas').getBoundingClientRect();state.camera=presentationCamera(session.bounds,rect.width,rect.height);cameraRender();}
   function step(n){if(!session)return;gotoSlide(session.index+n);}
   function gotoSlide(index){
@@ -93,7 +93,7 @@ export function initPresentation(c){
   // Editing widgets don't operate during a presentation. Native video and the source links do.
   for(const event of ['dblclick','contextmenu','drop','dragover','dragenter'])$('canvas').addEventListener(event,e=>{if(session&&!e.target.closest('video,iframe')){e.stopImmediatePropagation();e.preventDefault();}},true);
   for(const event of ['copy','cut','paste'])document.addEventListener(event,e=>{if(session){e.stopImmediatePropagation();e.preventDefault();}},true);
-  $('canvas').addEventListener('click',e=>{if(session&&e.target.closest('input,textarea,select,button,[contenteditable=true]')&&!e.target.closest('.link-preview,video,iframe')){e.preventDefault();e.stopImmediatePropagation();}},true);
+  $('canvas').addEventListener('click',e=>{if(session&&e.target.closest('input,textarea,select,button,[contenteditable=true]')&&!e.target.closest('.link-preview,video,iframe,.audio-player')){e.preventDefault();e.stopImmediatePropagation();}},true);
   window.addEventListener('resize',()=>{if(session)fitSlide();});
   function revoke(){if(session){pause();session=null;state.presentationActive=false;state.selected.clear();document.body.classList.remove('presentation-active');bar.hidden=true;} $('present-board').disabled=true;}
   return {open,exit,revoke,active:()=>!!session};

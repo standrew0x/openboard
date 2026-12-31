@@ -73,7 +73,7 @@ export function initMediaWorkflow(c){
         const button=make('button','',entry.status==='failed'?'Retry':'Resume');button.type='button';button.onclick=()=>run(job,[entry]);
         row.append(button);
         if(entry.status==='failed'){
-          const replace=make('label','media-retry-file','Choose file');const input=make('input');input.type='file';input.accept='image/*,video/*';input.onchange=()=>{if(input.files[0]){entry.file=input.files[0];entry.name=entry.file.name;run(job,[entry]);}};replace.append(input);row.append(replace);
+          const replace=make('label','media-retry-file','Choose file');const input=make('input');input.type='file';input.accept='image/*,video/*,audio/*';input.onchange=()=>{if(input.files[0]){entry.file=input.files[0];entry.name=entry.file.name;run(job,[entry]);}};replace.append(input);row.append(replace);
         }
       }
       rows.push(row);
@@ -91,9 +91,9 @@ export function initMediaWorkflow(c){
           const file=entry.file;let asset;
           if(batch.mode==='linked') [asset]=await window.openboardDesktop.linkFiles([file]);
           else{const form=new FormData();form.append('file',file);asset=await api('/api/media',{method:'POST',body:form});}
-          const type=asset.mime.startsWith('video')?'video':'image',size=await dimensions(file,type);
+          const type=asset.mime.startsWith('video')?'video':asset.mime.startsWith('audio')?'audio':'image',size=await dimensions(file,type);
           const w=Math.round(entries.length===1?Math.min(560,Math.max(240,size.w)):Math.min(440,Math.max(240,Math.min(size.w,320))));
-          const h=Math.round(Math.max(170,Math.min(900,w*size.h/size.w+60)));
+          const h=type==='audio'?size.h:Math.round(Math.max(170,Math.min(900,w*size.h/size.w+60)));
           staged.push({entry,type,asset,w,h});
           entry.status='done';entry.file=null;
         }catch(error){entry.status='failed';entry.error=error.message||'The file could not be added.';}

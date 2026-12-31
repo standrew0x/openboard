@@ -1,4 +1,4 @@
-import {skipOnboarding} from './skip-onboarding.mjs';
+import {skipOnboarding,openTools} from './skip-onboarding.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -27,7 +27,7 @@ try{
  await fits(page,['#topbar','#creation-bar','#tools','#zoom-tools','#library']);assert.equal(await page.locator('.board-entry').count(),3);await page.getByRole('button',{name:'Collapse Quiet forms — campaign direction',exact:true}).click();assert.equal(await page.locator('.board-entry').count(),1);await page.getByRole('button',{name:'Expand Quiet forms — campaign direction',exact:true}).click();assert.equal(await page.locator('.board-entry').count(),3);check('Nested library collapses whole branches and expands all levels without orphan rows');
  await page.screenshot({path:path.join(run,'studio-desktop.png')});
  await page.locator('[data-id="brief"] .item-grip').click();await fits(page,['#inspector']);await page.screenshot({path:path.join(run,'studio-inspector.png')});await page.locator('#close-inspector').click();
- for(const id of ['sidebar-labels','sidebar-trash','sidebar-clipper']){await page.locator('#'+id).click();await fits(page,['#dialog']);await page.getByRole('button',{name:'Close',exact:true}).click();}check('Properties panel and permanent label, trash and clipper shortcuts work');
+ for(const id of ['sidebar-labels','sidebar-trash','sidebar-clipper']){if(id!=='sidebar-trash')await openTools(page);await page.locator('#'+id).click();await fits(page,['#dialog']);await page.getByRole('button',{name:'Close',exact:true}).click();}check('Properties panel and permanent label, trash and clipper shortcuts work');
  await page.locator('#add-tasks').click();await page.locator('.task-card').last().waitFor();await saved();assert.equal((await api('/api/boards/'+parent.id)).items.filter(i=>i.type==='tasks').length,2);await page.keyboard.press('Escape');await page.locator('#undo').click();await saved();check('Direct creation toolbar adds a checklist and undo restores the board');
  await page.setViewportSize({width:1000,height:720});await page.locator('#fit').click();await saved();await fits(page,['#topbar','#creation-bar','#tools','#zoom-tools','#library']);await page.screenshot({path:path.join(run,'studio-compact.png')});
  await page.setViewportSize({width:760,height:620});await page.getByRole('button',{name:'Close library',exact:true}).click();await page.locator('#library-toggle').click();await fits(page,['#library-close']);await page.locator('#library-dismiss').click({position:{x:400,y:200}});await fits(page,['#topbar','#creation-bar','#tools','#zoom-tools']);await page.screenshot({path:path.join(run,'studio-small-window.png')});check('Desktop and compact windows retain accessible canvas controls and a dismissible library drawer');

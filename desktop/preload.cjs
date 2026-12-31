@@ -5,6 +5,7 @@ if(process.isMainFrame&&location.origin===expected&&location.pathname==='/'){
     exportBoard(id,format,scope){return ipcRenderer.invoke('openboard:export',id,format,scope);},
     closeWindow(){return ipcRenderer.invoke('openboard:close-window');},
     revealOriginal(id){return ipcRenderer.invoke('openboard:reveal-original',id);},
+    openBurrow(key){return ipcRenderer.invoke('openboard:open-burrow',key);},
     hasOriginalFile(file){try{return !!webUtils.getPathForFile(file);}catch{return false;}},
     linkFiles(files){
       const paths=Array.from(files,file=>webUtils.getPathForFile(file));

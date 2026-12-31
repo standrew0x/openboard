@@ -1,4 +1,4 @@
-import {skipOnboarding} from './skip-onboarding.mjs';
+import {skipOnboarding,openTools} from './skip-onboarding.mjs';
 import { _electron, chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -53,7 +53,7 @@ try{
  const relinkedAsset=imageItem.asset;await page.getByRole('button',{name:'Undo',exact:true}).click();await saved();assert.notEqual(await page.locator('[data-id="'+imageItem.id+'"] img').getAttribute('src'),'/media/'+relinkedAsset);await page.getByRole('button',{name:'Redo',exact:true}).click();await saved();assert.equal(await page.locator('[data-id="'+imageItem.id+'"] img').getAttribute('src'),'/media/'+relinkedAsset);check('Undo and redo relinking update both the saved reference and displayed media');
  await fs.appendFile(moved,Buffer.from('changed'));assert.equal((await fetch(base+'/media/'+imageItem.asset)).status,409);assert.match((await api('/api/media/'+imageItem.asset+'/info')).problem,/changed/);check('Changed originals fail clearly instead of silently changing shared media');
  // A fresh image makes the explicit copy choice measurable after the backup restore.
- const another=path.join(run,'originals','copy-choice.png');await fs.writeFile(another,Buffer.concat([png,Buffer.from('explicit-copy')]));await page.locator('#media-storage').selectOption('copy');await page.locator('#media-input').setInputFiles(another);await page.getByText('1 file added. Originals preserved.',{exact:true}).waitFor();await saved();assert.equal((await fs.readdir(path.join(data,'media'))).length,3);await page.locator('#media-storage').selectOption('linked');check('Copy into Openboard makes a managed copy only when explicitly selected');
+ const another=path.join(run,'originals','copy-choice.png');await fs.writeFile(another,Buffer.concat([png,Buffer.from('explicit-copy')]));await openTools(page);await page.locator('#media-storage').selectOption('copy');await page.locator('#media-input').setInputFiles(another);await page.getByText('1 file added. Originals preserved.',{exact:true}).waitFor();await saved();assert.equal((await fs.readdir(path.join(data,'media'))).length,3);await openTools(page);await page.locator('#media-storage').selectOption('linked');check('Copy into Openboard makes a managed copy only when explicitly selected');
  await api('/api/shares/'+share.id,'DELETE');assert.equal(await viewer.evaluate(async()=>(await fetch(location.pathname+'/board')).status),410);check('Stop sharing revokes the linked-media viewer');
  await page.getByRole('button',{name:'Fit all content',exact:true}).click();await saved();await page.screenshot({path:path.join(run,'desktop.png')});
  assert.deepEqual(report.consoleErrors,[]);report.status='passed';

@@ -9,7 +9,7 @@ export function boardText(board,markdown=false) {
     else if(i.type==='link')lines.push(markdown?`[${i.title}](${i.url})`:i.title+'\n'+i.url);
     else if(i.type==='column'||i.type==='board')lines.push((markdown?'## ':'')+i.title+(i.type==='board'?' (nested board)':''));
     else lines.push(`[${i.type}] ${i.caption||i.asset}`);
-    if(i.caption&&!['image','video'].includes(i.type))lines.push(i.caption);
+    if(i.caption&&!['image','video','audio'].includes(i.type))lines.push(i.caption);
     if(i.labels?.length)lines.push('Labels: '+i.labels.map(l=>l.name).join(', '));lines.push('');
   }
   for(const c of board.connections||[])if(c.label)lines.push('Connection: '+c.label);

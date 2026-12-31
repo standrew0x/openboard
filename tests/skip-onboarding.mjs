@@ -5,3 +5,7 @@ export async function skipOnboarding(page){
  const skip=page.locator('#onboard-skip');
  if(await skip.isVisible())await skip.click();
 }
+// Occasional controls live behind Tools & settings; open that panel before using one.
+export async function openTools(page){
+ if(!await page.locator('#library-more-panel').isVisible())await page.locator('#library-more').click();
+}

@@ -1,3 +1,4 @@
+import {openTools} from './skip-onboarding.mjs';
 import { skipOnboarding } from './skip-onboarding.mjs';
 import { _electron, chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -35,7 +36,7 @@ try{
  let b=await board();assert.equal(b.items.length,2);assert.ok(!overlap(...b.items));assert.equal((await fs.readdir(path.join(data,'media'))).length,0);check('Linked batch independently imports valid files, reports failed files, lays cards out without overlap and uses zero stored copies.');
  const retry=page.locator('.media-queue-row').filter({hasText:'bad.png'});await retry.getByRole('button',{name:'Retry',exact:true}).click();await waitImport();assert.match(await retry.textContent(),/Use PNG, JPEG/i);
  await retry.locator('input').setInputFiles(pic2);await waitImport();b=await board();assert.equal(b.items.length,3);assert.match(await page.locator('#media-import-summary').textContent(),/3 of 3 added/);assert.ok(b.items.every((i,n)=>b.items.slice(n+1).every(j=>!overlap(i,j))));check('Failed entry retries independently and accepts a replacement file; successes are never added twice.');
- await page.locator('#media-import-dismiss').click();await page.locator('#media-layout').selectOption('stack');
+ await page.locator('#media-import-dismiss').click();await openTools(page);await page.locator('#media-layout').selectOption('stack');
  await page.evaluate(()=>{const fake=new DataTransfer();fake.items.add(new File(['x'],'one.png'));fake.items.add(new File(['x'],'two.png'));document.querySelector('#canvas').dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:fake,clientX:800,clientY:350}));});
  await page.locator('#media-drop-ghosts').waitFor({state:'visible'});assert.equal(await page.locator('.media-drop-ghost').count(),2);assert.match(await page.locator('#drop-mode').textContent(),/no copies.*stack/i);await page.screenshot({path:path.join(run,'drop-preview.png')});
  await page.evaluate(()=>document.querySelector('#canvas').dispatchEvent(new DragEvent('dragleave',{bubbles:true})));assert.equal(await page.locator('#media-drop-ghosts').isVisible(),false);check('Dragging multiple files shows an actual stack placement preview and no-copy status.');
@@ -47,7 +48,7 @@ try{
  await viewer.locator('#review-gallery').click();found=false;for(let i=0;i<3;i++){if(await viewer.locator('#media-review-stage video').count()){found=true;break;}await viewer.locator('#media-review-next').click();}assert.ok(found);await playing(viewer);assert.equal(await viewer.locator('#media-review-source').textContent(),'');assert.equal(await viewer.evaluate(()=>typeof window.openboardDesktop),'undefined');check('An independent password-protected view-only browser can browse media and play original video without native file actions.');
  await api('/api/shares/'+share.id,'DELETE');await viewer.close();
  const moved=path.join(originals,'renamed-picture.png'),moved2=path.join(originals,'renamed-third.png');await fs.rename(pic,moved);await fs.rename(pic2,moved2);
- await page.locator('#repair-media').click();await page.getByText('2 file(s) to repair',{exact:true}).waitFor();
+ await openTools(page);await page.locator('#repair-media').click();await page.getByText('2 file(s) to repair',{exact:true}).waitFor();
  await page.screenshot({path:path.join(run,'repair.png')});
  const row=page.locator('.media-repair-row').filter({hasText:'first.png'});let choose=page.waitForEvent('filechooser');await row.getByRole('button',{name:'Choose original'}).click();await (await choose).setFiles(moved);await page.getByText('1 file(s) to repair',{exact:true}).waitFor();
  const row2=page.locator('.media-repair-row').filter({hasText:'third.png'});choose=page.waitForEvent('filechooser');await row2.getByRole('button',{name:'Choose original'}).click();await (await choose).setFiles(moved2);await page.getByText('0 file(s) to repair',{exact:true}).waitFor();await page.getByRole('button',{name:'Done',exact:true}).click();await saved();
@@ -59,7 +60,7 @@ try{
  await page.locator('#review-gallery').click();assert.match(await page.locator('#media-review-title').textContent(),/Provider fallback/);
  const source=page.getByRole('link',{name:'Open source website'});assert.equal(await source.getAttribute('href'),'https://www.youtube.com/watch?v=dQw4w9WgXcQ');await page.locator('#media-review-stage .load-embed').click();assert.equal(await page.locator('#media-review-stage iframe').count(),1);assert.equal(await source.isVisible(),true);await page.getByRole('button',{name:'Close',exact:true}).click();await page.locator('#dialog').waitFor({state:'hidden'});check('Offline provider poster launches its sandboxed player while the direct source link stays available if embedding fails.');
  // Explicitly choose copy mode for this independent cancellation check.
- await page.locator('#media-storage').selectOption('copy');await page.route('**/api/media',async route=>{await new Promise(r=>setTimeout(r,650));await route.continue();});
+ await openTools(page);await page.locator('#media-storage').selectOption('copy');await page.route('**/api/media',async route=>{await new Promise(r=>setTimeout(r,650));await route.continue();});
  await page.locator('#media-input').setInputFiles([moved,movie,moved2]);await page.locator('#media-import-cancel').waitFor({state:'visible'});await page.locator('#media-import-cancel').click();await waitImport();
  assert.match(await page.locator('#media-import-summary').textContent(),/1 of 3 added.*2 remaining.*Managed copies/);
  await page.locator('.media-queue-row').getByRole('button',{name:'Resume',exact:true}).first().click();await waitImport();assert.match(await page.locator('#media-import-summary').textContent(),/2 of 3 added.*1 remaining/);

@@ -3,7 +3,6 @@ import Busboy from 'busboy';
 import yazl from 'yazl';
 import yauzl from 'yauzl';
 import sanitize from 'sanitize-html';
-import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, randomUUID, createHash, scryptSync, timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
@@ -12,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
 import { TokenStore, resolveToken } from './token-store.mjs';
+import { openDatabase } from './database.mjs';
 import { normalizeLinkURL } from './public/links.js';
 import { cleanPreview } from './public/embeds.js';
 import { previewLink } from './preview.mjs';
@@ -21,6 +21,7 @@ import {installClipper} from './clipper.mjs';
 import {installBurrowBridge} from './burrow-bridge.mjs';
 import {installProductionTransfer} from './production-transfer.mjs';
 import {createLibrarySearch} from './library-search.mjs';
+import {createSpeech} from './speech.mjs';
 import {sendTextExport} from './text-export.mjs';
 import {scopedExportBoard} from './public/export-scope.js';
 
@@ -30,9 +31,8 @@ const PORT = Number(process.env.OPENBOARD_PORT || 47831);
 const VIEW_PORT = Number(process.env.OPENBOARD_VIEW_PORT || 47832);
 const ASSETS = path.join(DATA, 'media'), TEMP = path.join(DATA, 'incoming');
 for (const dir of [DATA, ASSETS, TEMP]) fs.mkdirSync(dir, { recursive: true });
-const db = new DatabaseSync(path.join(DATA, 'boards.sqlite'));
-db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
-CREATE TABLE IF NOT EXISTS boards(id TEXT PRIMARY KEY, title TEXT NOT NULL, content TEXT NOT NULL, revision INTEGER NOT NULL, updated TEXT NOT NULL);
+const db = openDatabase(path.join(DATA, 'boards.sqlite'), 'PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
+db.exec(`CREATE TABLE IF NOT EXISTS boards(id TEXT PRIMARY KEY, title TEXT NOT NULL, content TEXT NOT NULL, revision INTEGER NOT NULL, updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY, name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS history(board_id TEXT NOT NULL, revision INTEGER NOT NULL, content TEXT NOT NULL, saved TEXT NOT NULL, PRIMARY KEY(board_id, revision));`);
 db.exec('CREATE TABLE IF NOT EXISTS board_trash(id TEXT PRIMARY KEY,title TEXT NOT NULL,deleted TEXT NOT NULL,payload TEXT NOT NULL)');
@@ -57,7 +57,7 @@ function validateBoard(input, checkAssets = true) {
   if(source.length>2000)throw fail(400,'A board can hold up to 2,000 cards in its trash. Restore or empty some first.');
   const used = new Set();
   return source.map(item => {
-    if (!['text', 'image', 'video', 'link', 'column', 'board', 'tasks'].includes(item.type) || typeof item.id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(item.id) || used.has(item.id)) throw fail(400, 'Invalid or duplicate board item.');
+    if (!['text', 'image', 'video', 'audio', 'link', 'column', 'board', 'tasks'].includes(item.type) || typeof item.id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(item.id) || used.has(item.id)) throw fail(400, 'Invalid or duplicate board item.');
     used.add(item.id);
     const result = { id: item.id, type: item.type, x: number(item.x, -1e7, 1e7, 0), y: number(item.y, -1e7, 1e7, 0), w: number(item.w, 140, 4000, 300), h: number(item.h, 100, 4000, 220), color: colors.includes(item.color) ? item.color : colors[0], fontSize: number(item.fontSize, 12, 96, 20), html: item.type === 'text' ? cleanHTML(item.html) : '', caption: String(item.caption || '').slice(0, 500) };
     if(item.type==='text')Object.assign(result,normalizeTypography(item));
@@ -66,7 +66,7 @@ function validateBoard(input, checkAssets = true) {
       result.title = String(item.title || '').trim().slice(0, 160) || new URL(result.url).hostname;
       const preview=cleanPreview(item.preview);if(preview)result.preview=preview;
     }
-    if (['image', 'video'].includes(item.type)) {
+    if (['image', 'video', 'audio'].includes(item.type)) {
       if (!/^[a-f0-9]{64}\.[a-z0-9]{2,5}$/.test(item.asset || '')) throw fail(400, 'Invalid media reference.');
       if (checkAssets) {
         const asset = db.prepare('SELECT * FROM assets WHERE id=?').get(item.asset);
@@ -109,6 +109,8 @@ function security(req, res, next) {
 }
 const owner = express(), viewer = express();
 for (const app of [owner, viewer]) { app.disable('x-powered-by'); app.use(security); }
+// Voice typing needs the microphone in the owner's own window. Shared viewers never get it.
+owner.use((req, res, next) => { res.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()'); next(); });
 owner.use((req, res, next) => {
   if (![ `127.0.0.1:${PORT}`, `localhost:${PORT}` ].includes(req.headers.host)) return res.status(403).json({ error: 'Local access only.' });
   if (!req.path.startsWith('/clip/') && req.headers.origin && ![`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`].includes(req.headers.origin)) return res.status(403).json({ error: 'Cross-site access is not allowed.' });
@@ -117,7 +119,7 @@ owner.use((req, res, next) => {
 });
 owner.use(express.json({ limit: '12mb' }));
 viewer.use(express.json({ limit: '8kb' }));
-owner.get('/api/health', (req, res) => res.json({ app: 'openboard-local', version: '1.12.0', integrations: ['burrow-v1'] }));
+owner.get('/api/health', (req, res) => res.json({ app: 'openboard-local', version: '1.15.1', integrations: ['burrow-v1', 'burrow-library-v1'] }));
 owner.get('/api/bootstrap', async (req, res) => res.json({ key: secret, dataPath: DATA, ngrokToken: await tokenStatus(), viewerPort: VIEW_PORT }));
 owner.get('/api/ngrok-token', async (req, res) => res.json(await tokenStatus()));
 owner.post('/api/ngrok-token', async (req, res) => {
@@ -135,7 +137,7 @@ owner.delete('/api/ngrok-token', async (req, res) => {
   } finally { shareBusy = false; }
 });
 installClipper(owner,{db,createBoard,getBoard,saveBoard,randomUUID});
-installBurrowBridge(owner,{db,getBoard,saveBoard,linkAsset,storeAsset,incoming:TEMP,previewLink});
+installBurrowBridge(owner,{db,getBoard,saveBoard,linkAsset,storeAsset,incoming:TEMP,previewLink,ownerKey:secret});
 const librarySearch=createLibrarySearch(db);
 owner.get('/api/search',(req,res)=>{
  const query=typeof req.query.q==='string'?req.query.q:'',boardId=typeof req.query.board==='string'?req.query.board:undefined;
@@ -231,7 +233,7 @@ owner.post('/api/boards/:id/history/:revision/restore',(req,res)=>{
   res.json(saveBoard(current.id,input));
 });
 
-const types = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
+const types = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac' };
 async function receiveFile(req, maxSize = 4 * 1024 ** 3) {
   return await new Promise((resolve, reject) => {
     let job, received = false, over = false;
@@ -259,7 +261,13 @@ function detectMedia(bytes, ext) {
   if (bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP') return 'webp';
   if (bytes.toString('ascii', 4, 8) === 'ftyp' && ['avif', 'mp4', 'm4v', 'mov'].includes(ext)) return ext;
   if (bytes.subarray(0, 4).equals(Buffer.from([0x1a,0x45,0xdf,0xa3])) && ext === 'webm') return ext;
-  throw fail(400, 'Use PNG, JPEG, GIF, WebP, AVIF, MP4, MOV or WebM media.');
+  if (bytes.toString('ascii', 4, 8) === 'ftyp' && ext === 'm4a') return ext;
+  if (bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WAVE') return 'wav';
+  if (bytes.toString('ascii', 0, 4) === 'OggS' && ['ogg', 'opus'].includes(ext)) return ext;
+  if (bytes.toString('ascii', 0, 4) === 'fLaC') return 'flac';
+  if (ext === 'mp3' && (bytes.toString('ascii', 0, 3) === 'ID3' || (bytes[0] === 255 && (bytes[1] & 0xe0) === 0xe0))) return ext;
+  if (ext === 'aac' && bytes[0] === 255 && (bytes[1] & 0xf6) === 0xf0) return ext;
+  throw fail(400, 'Use PNG, JPEG, GIF, WebP or AVIF images, MP4, MOV or WebM video, or MP3, WAV, M4A, AAC, OGG or FLAC audio.');
 }
 async function storeAsset(temp, name) {
   const handle = await fsp.open(temp, 'r'); let bytes = Buffer.alloc(32); await handle.read(bytes, 0, 32, 0); await handle.close();
@@ -274,7 +282,7 @@ async function storeAsset(temp, name) {
 async function linkAsset(input) {
   if(typeof input!=='string'||!path.isAbsolute(input)||input.includes('\0'))throw fail(400,'Choose an original file on this computer.');
   let source,stat;try{source=await fsp.realpath(input);stat=await fsp.stat(source);}catch{throw fail(404,'The original file could not be found. Choose its current location.');}
-  if(!stat.isFile()||stat.size>4*1024**3)throw fail(400,'Choose an image or video file up to 4 GB.');
+  if(!stat.isFile()||stat.size>4*1024**3)throw fail(400,'Choose an image, video or audio file up to 4 GB.');
   const handle=await fsp.open(source,'r'),bytes=Buffer.alloc(32);try{await handle.read(bytes,0,32,0);}finally{await handle.close();}
   const name=path.basename(source),ext=detectMedia(bytes,path.extname(name).slice(1).toLowerCase());
   // A separate identity prevents relinking from changing old managed copies.
@@ -300,6 +308,14 @@ owner.get('/api/media/:id/info',async(req,res)=>{
 owner.post('/api/media', async (req, res) => {
   const file = await receiveFile(req);
   try { res.status(201).json(await storeAsset(file.temp, file.name)); } finally { await fsp.rm(file.temp, { force: true }); }
+});
+const speech = createSpeech({ root: ROOT, dataPath: DATA });
+owner.get('/api/speech', (req, res) => res.json({ available: speech.available() }));
+owner.post('/api/speech/start', async (req, res) => { await speech.start(); res.json({ ready: true }); });
+// Raw 16 kHz mono sound in, words out. The sound stays in memory and is never written to disk.
+owner.post('/api/speech', express.raw({ type: 'application/octet-stream', limit: '32mb' }), async (req, res) => {
+  if (!Buffer.isBuffer(req.body) || req.body.length % 2) throw fail(400, 'That recording could not be read.');
+  res.json(await speech.transcribe(req.body, req.query.done === '1'));
 });
 async function sendAsset(req, res, id, share) {
   const asset = db.prepare('SELECT * FROM assets WHERE id=?').get(id);
@@ -374,7 +390,7 @@ owner.post('/api/restore', async (req, res) => {
     res.status(201).json(getBoard([...mapping.values()][0]));
   } finally { await fsp.rm(stage, { recursive: true, force: true }); await fsp.rm(file.temp, { force: true }); }
 });
-function describeSnapshot(boards){return boards.map(b=>({id:b.id,title:b.title,revision:b.revision,cardCount:b.items.length,mediaCount:b.items.filter(i=>['image','video'].includes(i.type)).length}));}
+function describeSnapshot(boards){return boards.map(b=>({id:b.id,title:b.title,revision:b.revision,cardCount:b.items.length,mediaCount:b.items.filter(i=>['image','video','audio'].includes(i.type)).length}));}
 function publicShare(share) { return { id: share.id, boardId: share.board.id, title: share.board.title, remote: share.remote, url: `${share.remote ? tunnelURL : `http://127.0.0.1:${VIEW_PORT}`}/s/${share.id}`, expires: share.expires, capturedAt:share.capturedAt, snapshots:describeSnapshot([...share.boards.values()]) }; }
 owner.get('/api/boards/:id/share-preview',(req,res)=>res.json({snapshots:describeSnapshot(collectBoards(req.params.id))}));
 async function stopShare(id) {
@@ -437,16 +453,18 @@ owner.get('/', (req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html'
 owner.post('/api/shutdown', (req, res) => { res.json({ stopped: true }); setTimeout(shutdown, 100); });
 for (const app of [owner, viewer]) {
   app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
-  app.use((error, req, res, next) => { if (res.headersSent) return res.end(); res.status(error.status || 500).json({ error: error.status ? error.message : 'The operation could not finish. Your saved boards are unchanged. Check disk space and try again.' }); if (!error.status) console.error(error.code || error.name, error.message); });
+  app.use((error, req, res, next) => { if (res.headersSent) return res.end(); res.status(error.status || 500).json({ ...(error.state && { state: error.state }), error: error.status ? error.message : 'The operation could not finish. Your saved boards are unchanged. Check disk space and try again.' }); if (!error.status) console.error(error.code || error.name, error.message); });
 }
 async function listen(app, port) { return new Promise((resolve, reject) => { const server = app.listen(port, '127.0.0.1', () => resolve(server)); server.on('error', reject); }); }
 async function shutdown() {
   if (stopping) return; stopping = true;
+  speech.stop();
   // Revoke access first; tunnel shutdown can be delayed by a network outage.
   const closingTunnel=tunnel;tunnel=null;tunnelURL=null;
   for (const id of [...shares.keys()]) await stopShare(id);
   ownerServer?.closeAllConnections(); viewerServer?.closeAllConnections(); ownerServer?.close(); viewerServer?.close();
-  db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); db.close();
+  // Quitting must still work when the library's drive is disconnected.
+  try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); db.close(); } catch {}
   if(closingTunnel){try{await Promise.race([Promise.resolve().then(()=>closingTunnel.close()),new Promise(r=>setTimeout(r,3000))]);}catch{}}
   process.exit(0);
 }

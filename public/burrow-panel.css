@@ -1,0 +1,37 @@
+/* Burrow sits beside the board on the same paper as the rail, so the sheet simply moves over. */
+#burrow-panel{width:300px;flex:none;display:flex;flex-direction:column;min-width:0;padding:16px 12px 8px 4px;background:var(--rail-surface);color:var(--ink);z-index:15}
+.library-closed #burrow-panel{padding-left:14px}
+#burrow-panel[hidden],.viewer #burrow-panel,.focus-mode #burrow-panel,.presentation-active #burrow-panel{display:none}
+.burrow-head{display:flex;align-items:center;justify-content:space-between;min-height:32px;padding-left:4px}
+.burrow-head h2{margin:0;font-size:calc(15px * var(--ui-scale));font-weight:600;line-height:1.3;letter-spacing:-.2px}
+.burrow-head .icon-button{width:30px;min-width:30px;height:30px;min-height:30px;padding:6px;border:0;background:transparent;color:var(--muted)}
+.burrow-head .icon-button:hover{background:var(--hover);color:var(--ink)}
+#burrow-panel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#burrow-tools{display:grid;gap:6px;margin-top:10px}#burrow-tools[hidden]{display:none}
+#burrow-tools input,#burrow-tools select{width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--raised);color:var(--ink);font-size:calc(12px * var(--ui-scale))}
+#burrow-status{margin:10px 4px 6px;color:var(--muted);font-size:calc(11px * var(--ui-scale));font-variant-numeric:tabular-nums}
+#burrow-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -6px;padding:2px 6px 12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#burrow-list[hidden]{display:none}
+#burrow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+#burrow-more{height:1px}
+.burrow-tile{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;align-content:start;gap:0;min-width:0;min-height:0;padding:0;border:0;border-radius:10px;background:transparent;text-align:left;cursor:grab;content-visibility:auto;contain-intrinsic-size:auto 138px}
+.burrow-tile:hover{background:transparent}
+.burrow-tile:active{cursor:grabbing}
+.burrow-thumb{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:9px;background:var(--field);color:var(--subtle);box-shadow:0 0 0 1px var(--line)}
+.burrow-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 140ms ease-out}
+.burrow-thumb.ready img{opacity:1}
+.burrow-tile:hover .burrow-thumb{box-shadow:0 0 0 2px var(--ink)}
+.burrow-tile:focus-visible{outline:0}.burrow-tile:focus-visible .burrow-thumb{box-shadow:0 0 0 2px var(--accent)}
+.burrow-time{position:absolute;right:5px;bottom:5px;padding:2px 5px;border-radius:5px;background:#17191cd9;color:#fff;font-size:10px;font-weight:500;line-height:1.3;font-variant-numeric:tabular-nums}
+.burrow-name,.burrow-source{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.burrow-name{margin-top:6px;color:var(--ink);font-size:calc(12px * var(--ui-scale));font-weight:500}
+.burrow-source{color:var(--muted);font-size:calc(11px * var(--ui-scale));font-weight:400}
+.burrow-tile.on-board .burrow-thumb:after{content:'On board';position:absolute;left:5px;top:5px;padding:2px 6px;border-radius:5px;background:#c6f135;color:#17191c;font-size:10px;font-weight:600;line-height:1.3}
+.burrow-tile.adding,.burrow-tile.dragging{opacity:.5}
+#burrow-empty{padding:18px 4px;display:grid;gap:8px;justify-items:start}#burrow-empty[hidden]{display:none}
+#burrow-empty p{margin:0 0 4px;color:var(--muted);font-size:calc(13px * var(--ui-scale));line-height:1.5}
+#burrow-hint{margin:0;padding:8px 4px 2px;border-top:1px solid var(--line);color:var(--muted);font-size:calc(11px * var(--ui-scale));line-height:1.4}#burrow-hint[hidden]{display:none}
+#burrow-toggle.active{background:var(--hover)!important;color:var(--ink)!important}
+/* The board is narrower now, so its toolbars use the arrangement for smaller windows. */
+@media(max-width:1600px){.burrow-open #header-actions #export-board,.burrow-open #header-actions #backup{display:none}.burrow-open #header-actions #sections-button span:last-child{display:none}.burrow-open #creation-bar{left:14px;right:14px;bottom:69px;max-width:calc(100% - 220px)}}
+@media(max-width:1100px){#burrow-panel{position:absolute;inset:0 auto 0 0;z-index:25;padding-left:14px;box-shadow:var(--shadow)}}

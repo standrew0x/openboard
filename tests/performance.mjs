@@ -1,3 +1,4 @@
+import {openTools} from './skip-onboarding.mjs';
 import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -76,7 +77,7 @@ try{
     lowZoom=await counts(page);assert.ok(lowZoom.videos<=3,'low zoom should defer unpinned videos');
     assert.ok(await page.evaluate(()=>window.preservedVideo?.isConnected&&!window.preservedVideo.paused),'active video must remain mounted at low zoom');
     await first.evaluate(v=>v.pause());await page.waitForFunction(()=>!document.querySelector('[data-id=card-0] video'),null,{timeout:10000});assert.ok(lowZoom.summary>=Math.floor(n*.7));
-    if(n===100){await page.locator('#settings').click();await page.locator('#clear-media-previews').click();assert.equal(await page.locator('.media-summary.has-thumb').count(),0);await page.getByRole('button',{name:'Close',exact:true}).click();check('In-memory media preview cache is explicitly clearable');}
+    if(n===100){await openTools(page);await page.locator('#settings').click();await page.locator('#clear-media-previews').click();assert.equal(await page.locator('.media-summary.has-thumb').count(),0);await page.getByRole('button',{name:'Close',exact:true}).click();check('In-memory media preview cache is explicitly clearable');}
     // Full geometry remains navigable, with independently loaded previews on demand.
     await page.locator('#minimap').click({position:{x:8,y:8}});await page.keyboard.press('0');await wait(250);
     check(n+' cards: preserved active playback, released paused offscreen/low-zoom decoder, retained geometry');

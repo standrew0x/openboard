@@ -1,16 +1,43 @@
 # Openboard
 
-**[Download the latest Windows installer](https://github.com/standrew0x/openboard/releases/latest)** · [User guide](docs/START_HERE-1.12.0.md) · [Verification summary](docs/verification-1.12.0.md)
+**[Download the latest Windows installer](https://github.com/standrew0x/openboard/releases/latest)** · [User guide](docs/START_HERE-1.15.1.md) · [Verification summary](docs/verification-1.12.0.md)
 
 A personal visual board that lives on this Windows computer. Create spaces for notes, images and playable videos, arrange them freely, keep website links alongside them, and share protected view-only snapshots when you choose.
 
+## Browse Burrow beside your board (1.15.0)
+
+Needs Burrow 0.16.0 or newer on the same Windows account. If the two apps are already connected, there is no new code to enter: open the updated Burrow once while Openboard is open.
+
+- **Open the panel:** press **Burrow** in the side panel, or **B**. Search names, notes and sources, choose a Burrow board, and scroll for more.
+- **Add a reference:** drag it onto the board and it lands where you drop it. Or press it (Enter works too) to add it near the middle. Ctrl+Z removes it. References already on the board are marked and are not added twice.
+- **Linked or copied:** the **When I add files** setting decides, as it does for other files. Linked is the default. Notes and clip ranges come along.
+- **Show in Burrow:** right-click a card that came from Burrow, or use its ··· menu. Burrow opens or comes forward on that reference, or says why it can't.
+
+Burrow can be closed while you browse. Openboard reads Burrow's library directly and never changes it. The panel is in your own Openboard window only, never in shared views.
+
+## Live words and clearer zooming out (1.14.0)
+
+- **Speak:** words appear while you talk. Finished sentences are white and the part still being heard is grey. Press **Done** to put them in your note, or **Cancel** to drop them.
+- **Zooming out:** notes, images and videos stay visible at every zoom level.
+- **Checklists and menus:** ticking a task crosses it out at once, menu shortcuts line up, and buttons in windows follow the light or dark theme.
+
+## New look, audio and voice typing (1.13.0)
+
+- **Look:** a new logo and a cleaner light and dark design. Boards, stored colors and note typefaces are unchanged.
+- **Side panel:** New board, Search, your boards and Trash. Everything occasional, such as labels, the web clipper, Connect Burrow, file options, backups, settings and Quit, is under **Tools & settings** at the bottom.
+- **Notes:** typing in a note no longer draws a second rectangle inside it.
+- **Audio:** drop MP3, WAV, M4A, AAC, OGG, Opus or FLAC files on a board, or use Media. Each card has play, pause and a position slider. Audio follows the same linking, backup, sharing and relinking rules as video.
+- **Speak:** press **Speak** in the bottom toolbar, talk, then press **Done**. The words go in at the cursor of the note you are typing in, or into a new note. You can talk for up to 10 minutes. The sound is kept in memory only, never saved as a file.
+
+Voice typing runs on this computer with [faster-whisper](https://github.com/SYSTRAN/faster-whisper). It is not bundled: Openboard uses an existing Python 3 installation in the standard per-user location, the `faster_whisper` package (installed there, or in `.tools/transcription-python` in a folder above the board library) and a Systran faster-whisper model already in the Hugging Face cache. It never downloads a model or uploads audio. With an NVIDIA graphics card and its CUDA 12 libraries (found in a PyTorch installation), small.en writes the live words and medium.en, if present, the finished sentences. Otherwise the processor does both, and words appear several seconds later. To choose others, create `%LOCALAPPDATA%/Openboard/speech.json` with `python`, `packages`, `model` and `cuda` paths. Without that setup, press Windows + H in any note to use Windows dictation.
+
 ## First-run experience (1.10.0)
 
-A new, empty library opens optional setup: welcome, Light/Dark/System appearance, then a choice of a blank board, a sample project, or restoring a backup. Existing libraries never trigger first-run setup automatically. From **Workspace settings → Run tutorial again**, Help & storage or the Ctrl+K command palette, you can open the choices whenever you want. Skipping setup keeps a clean, usable library.
+A new, empty library opens optional setup: welcome, Light/Dark/System appearance, then a choice of a blank board, a sample project, or restoring a backup. Existing libraries never trigger first-run setup automatically. From **Tools & settings → Workspace settings → Run tutorial again**, Help & storage or the Ctrl+K command palette, you can open the choices whenever you want. Skipping setup keeps a clean, usable library.
 
 Choose **Try the sample board** to create a real practice board, Field Notes, with original bundled artwork and a four-second playable MP4. Its three managed demo assets total less than 200 KB; no personal media is copied, no sample board is created unless requested, and repeated practice boards reuse the same managed asset bytes. The sample is editable, saveable, exportable and separate from your own boards. Its example website link remains a link; the tutorial itself requires no internet connection.
 
-Eight guided activities teach pan and zoom, note creation/editing, card movement and resizing, playback, grouping, arrangement, minimap and named sections. Each task advances on the real action; the coach highlights relevant controls, can find targets, minimize, skip or exit. The current step and partial progress are remembered in this browser profile. Switching to another board pauses the tutor; opening the practice board resumes it. Exiting keeps the practice board. The final screen offers a fresh project or continued practice. Viewers never see editor onboarding tools.
+Nine guided activities teach pan and zoom, note creation/editing, card movement and resizing, playback, grouping, arrangement, minimap, named sections and the Burrow panel. Each task advances on the real action; the coach highlights relevant controls, can find targets, minimize, skip or exit. The current step and partial progress are remembered in this browser profile. Switching to another board pauses the tutor; opening the practice board resumes it. Exiting keeps the practice board. The final screen offers a fresh project or continued practice. Viewers never see editor onboarding tools.
 ## Workspace appearance and navigation (1.9.0)
 
 Use the **sun/moon button** in the header to choose Light, Dark, or System. System follows Windows or the browser; the choice is remembered on this computer. Default white card surfaces follow the selected theme, while colored notes and original media keep their own colors. Visual PNG/PDF exports use a consistent light print layout; backups preserve original card colors regardless of theme. Viewers can choose their own appearance.
@@ -26,7 +53,7 @@ Each library row's ··· lets you pin, rename, move to another parent, reorder 
 
 Openboard 1.6.0 adds a local connection for Burrow 0.10.0 on Windows. Both apps need the updated version; the existing installed apps are kept running until you choose to update them.
 
-1. In Openboard's sidebar, choose **Connect Burrow → Generate connection code**.
+1. In Openboard, open **Tools & settings** at the bottom of the side panel and choose **Connect Burrow → Generate connection code**.
 2. In Burrow, choose **Openboard**, paste the code, and connect. Codes expire after five minutes and work once.
 3. Select references in Burrow and choose **Send to Openboard**, or choose **Openboard** in its video/image viewer. Pick a destination board and send up to 100 references at a time.
 
@@ -34,11 +61,11 @@ Local files are linked in place by default. **Keep independent copies of local f
 
 Virtual video ranges travel with their source links. Local/direct videos and Vimeo's player respect these ranges; YouTube's embed uses whole-second bounds. X and Instagram embeds may show the full post, with the requested range written in the caption. Transfers append below existing content, preserve saved geometry and deduplicate retries. Clean open boards refresh automatically; unsaved edits retain revision-conflict recovery.
 
-The connection can only list board names and append references. Disconnect it in either app. Pairing does not expose the owner key or public sharing listener, and no connection credentials enter board backups.
+Burrow can only list board names, append references and say where its library is. In the other direction, Openboard's own window can read reference names, notes, sources, boards, thumbnails and the media you add; it opens Burrow's library read-only, and never opens Burrow's X session or its other private files. Burrow browsing needs the Openboard owner key and an active connection, and is unavailable to shared viewers and other websites. Shared snapshots do not say which cards came from Burrow. Disconnect in either app to end all of it. Pairing does not expose the owner key or public sharing listener, and no connection credentials enter board backups.
 
 ## Install and launch
 
-Run **Openboard-Setup-1.12.0.exe** from the `release` folder, then open **Openboard** from the Start menu or desktop shortcut. This Windows x64 installer includes Electron and Node.js; no separate Node installation or command-line setup is needed. It is an unsigned personal build, so Windows may show an unknown-publisher warning. No paid signing certificate was purchased. The installer is built locally, not published to a download service.
+Run **Openboard-Setup-1.15.1.exe** from the `release` folder, then open **Openboard** from the Start menu or desktop shortcut. This Windows x64 installer includes Electron and Node.js; no separate Node installation or command-line setup is needed. It is an unsigned personal build, so Windows may show an unknown-publisher warning. No paid signing certificate was purchased. The installer is also on the [releases page](https://github.com/standrew0x/openboard/releases/latest).
 
 On this computer, the installed app reuses the existing board library without copying its media. `%LOCALAPPDATA%\Openboard\library-location.json` records that location. On a fresh computer, the default library is `%LOCALAPPDATA%\Openboard\Library`. Board ZIP backups let you transfer selected boards. App removal keeps board data and saved settings; keep a backup separately. Use **Quit Openboard → Save & quit** before replacing or uninstalling the app.
 
@@ -183,7 +210,7 @@ Backups are not encrypted. Store them somewhere appropriate for the material. Do
 
 If launch fails, inspect `.cache/logs` and make sure ports 47831/47832 are free. If packages are missing, run **Setup Openboard.cmd**. If video fails, try a browser-compatible MP4. If a public link fails, check ngrok account limits, token validity, internet access, sleep settings, and that the share has not expired. If saves fail, keep the window open, free disk space, and use the visible retry/recovery control.
 
-Development: install Node.js 24.15.0 (the tested Windows x64 runtime), Chrome and Edge, then run `npm ci` and `node server.mjs`. Build the installer with `npm run build:windows` on Windows; output is in `release`. The build downloads only tools/runtime notices and excludes all board data, media, credentials, browser profiles and test runs. Install test dependencies with `npm ci`. Run `npm test`, `npm run test:browser`, `npm run test:desktop` and `npm run test:embeds`. `node tests/embeds.mjs --live` checks actual external sources and records availability separately. Browser tests use installed Chrome and Edge and the synthetic `tests/fixtures/playback-test.mp4`. They isolate all data under `.cache/test-*`, never the user library. The optional extension/clipper test requires Playwright Chromium; set `PLAYWRIGHT_BROWSERS_PATH` to `.cache/test-browser-runtime` before running `npx playwright install chromium`. See docs/verification-1.12.0.md for the release verification summary.
+Development: install Node.js 24.15.0 (the tested Windows x64 runtime), Chrome and Edge, then run `npm ci` and `node server.mjs`. Build the installer with `npm run build:windows` on Windows; output is in `release`. The build downloads only tools/runtime notices and excludes all board data, media, credentials, browser profiles and test runs. Install test dependencies with `npm ci`. Run `npm test`, `npm run test:browser`, `npm run test:desktop`, `npm run test:audio-voice` and `npm run test:embeds`. `node tests/embeds.mjs --live` checks actual external sources and records availability separately. Browser tests use installed Chrome and Edge and the synthetic `tests/fixtures/playback-test.mp4`. They isolate all data under `.cache/test-*`, never the user library. The optional extension/clipper test requires Playwright Chromium; set `PLAYWRIGHT_BROWSERS_PATH` to `.cache/test-browser-runtime` before running `npx playwright install chromium`. See docs/verification-1.12.0.md for the release verification summary.
 
 The canvas is original DOM/CSS code, not a commercial canvas SDK. Runtime packages have permissive licenses allowing personal use. See THIRD_PARTY_NOTICES.md. The source repository deliberately excludes board data, credentials, caches and generated installers.
 

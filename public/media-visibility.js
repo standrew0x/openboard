@@ -5,12 +5,13 @@ import { applyVideoRange } from './playback-range.js';
 // cheap screen-space test runs once per animation frame; only near cards own
 // network-backed preview elements. A wider keep margin prevents edge churn.
 const LOAD_MARGIN=240, KEEP_MARGIN=390, MIN_WIDTH=100, MIN_HEIGHT=72;
-const LIMIT_BYTES=8*1024*1024, LIMIT_COUNT=64;
+// Zoomed-out cards show small stills instead of full files, so a whole board stays visible cheaply.
+const LIMIT_BYTES=48*1024*1024, LIMIT_COUNT=300, STILL_WIDTH=240, STILL_HEIGHT=150;
 export function initMediaVisibility({state,$,viewing,mediaURL,decorate,loadPreview}){
- const cards=new Map(), thumbnails=new Map(), requested=new Set(), previewQueue=[];
- let frame=0,boardId=null,bytes=0,inFlight=0,viewport=null;
- const thumbKey=item=>item.id+':'+item.asset;
- function clearCache(){thumbnails.clear();bytes=0;for(const {node} of cards.values()){const el=node.querySelector('.media-summary');if(el){el.style.removeProperty('background-image');el.classList.remove('has-thumb');}}}
+ const cards=new Map(), thumbnails=new Map(), requested=new Set(), previewQueue=[], stillQueue=new Map(), failedStills=new Set();
+ let stillsBusy=0,frame=0,boardId=null,bytes=0,inFlight=0,viewport=null;
+ const thumbKey=item=>item.type+':'+item.asset+(item.type==='video'?':'+(item.playbackRange?.start||0):'');
+ function clearCache(){thumbnails.clear();stillQueue.clear();failedStills.clear();bytes=0;for(const {node} of cards.values()){const el=node.querySelector('.media-summary');if(el){el.style.removeProperty('background-image');el.classList.remove('has-thumb');}}setTimeout(()=>{for(const entry of cards.values())entry.near=undefined;schedule();},400);}
  function reset(){
   if(frame)cancelAnimationFrame(frame);frame=0;
   for(const {node,isMedia} of cards.values())if(isMedia)release(node);
@@ -25,14 +26,29 @@ export function initMediaVisibility({state,$,viewing,mediaURL,decorate,loadPrevi
   // Memory only, never writes or changes the original. Capture a tiny still
   // from a decoded local image when available, never decode just for cache.
   if(item.type!=='image'||item.annotation||thumbnails.has(thumbKey(item)))return;
-  const img=node.querySelector('.media-body > img'), source=node.querySelector('.annotated-image:not([hidden])')||img;
-  if(!img?.complete||!img.naturalWidth||!source)return;
-  try{const ow=source.naturalWidth||source.width,oh=source.naturalHeight||source.height,scale=Math.min(1,160/ow,100/oh);
+  const img=node.querySelector('.media-body > img');
+  if(img?.complete&&img.naturalWidth)storeThumb(item,img,img.naturalWidth,img.naturalHeight);
+ }
+ function storeThumb(item,source,ow,oh){
+  try{const scale=Math.min(1,STILL_WIDTH/ow,STILL_HEIGHT/oh);
     const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(ow*scale));c.height=Math.max(1,Math.ceil(oh*scale));c.getContext('2d').drawImage(source,0,0,c.width,c.height);
     const url=c.toDataURL('image/jpeg',.65),cost=(url.length+thumbKey(item).length)*2+c.width*c.height*4;
-    while(thumbnails.size&&(thumbnails.size>=LIMIT_COUNT||bytes+cost>LIMIT_BYTES)){const oldest=thumbnails.keys().next().value;bytes-=thumbnails.get(oldest).cost;thumbnails.delete(oldest);for(const {node,item} of cards.values())if(thumbKey(item)===oldest){const el=node.querySelector('.media-summary');el?.style.removeProperty('background-image');el?.classList.remove('has-thumb');break;}}
+    while(thumbnails.size&&(thumbnails.size>=LIMIT_COUNT||bytes+cost>LIMIT_BYTES)){const oldest=thumbnails.keys().next().value;bytes-=thumbnails.get(oldest).cost;thumbnails.delete(oldest);for(const {node,item} of cards.values())if(thumbKey(item)===oldest){const el=node.querySelector('.media-summary');el?.style.removeProperty('background-image');el?.classList.remove('has-thumb');}}
     if(cost<=LIMIT_BYTES){thumbnails.set(thumbKey(item),{url,cost});bytes+=cost;}
   }catch{}
+ }
+ // Reads one small still from a stored file that is only visible zoomed out.
+ function captureStill(item){return new Promise((resolve,reject)=>{
+  const url=mediaURL(item),timer=setTimeout(()=>reject(Error('timeout')),15000),finish=fn=>value=>{clearTimeout(timer);fn(value);};resolve=finish(resolve);reject=finish(reject);
+  if(item.type==='image'){const img=new Image();img.decoding='async';img.onload=()=>{storeThumb(item,img,img.naturalWidth,img.naturalHeight);resolve();};img.onerror=reject;img.src=url;return;}
+  const video=document.createElement('video'),end=()=>{video.removeAttribute('src');video.load();};video.muted=true;video.preload='auto';
+  video.onloadeddata=()=>{const at=Math.min((item.playbackRange?.start||0)/1000+.1,Math.max(0,(video.duration||0)-.05));video.onseeked=()=>{storeThumb(item,video,video.videoWidth,video.videoHeight);end();resolve();};video.currentTime=at;};
+  video.onerror=()=>{end();reject();};video.src=url;
+ });}
+ function paintThumbs(key){for(const {node,item,isMedia} of cards.values())if(isMedia&&item.type!=='link'&&thumbKey(item)===key&&node.dataset.mediaState==='summary')paintSummary(node,item);}
+ function pumpStills(){
+  while(stillsBusy<3&&stillQueue.size){const [key,item]=stillQueue.entries().next().value;stillQueue.delete(key);if(thumbnails.has(key))continue;
+   stillsBusy++;captureStill(item).catch(()=>failedStills.add(key)).finally(()=>{stillsBusy--;paintThumbs(key);pumpStills();});}
  }
  function mediaError(node){if(node.querySelector('.media-error'))return;const error=document.createElement('div');error.className='media-error';error.textContent=viewing?'This media is unavailable. Its owner may need to relink the original file.':'This file is unavailable or unsupported. Select the card to check its location or relink it.';node.querySelector('.media-body').append(error);}
  function updateLocal(node,item){
@@ -56,11 +72,16 @@ export function initMediaVisibility({state,$,viewing,mediaURL,decorate,loadPrevi
   const wasLoaded=node.dataset.mediaState==='loaded';
   if(wasLoaded){if(near)makeThumb(node,item);release(node);}
   node.dataset.mediaState='summary';
-  if(item.type==='link')return; // text, source and original link stay visible
+  if(item.type==='link'){if(near)renderLinkMedia(node,item,true);return;} // picture, text and source stay visible
   if(!near){node.querySelector('.media-summary')?.remove();return;}
   let el=node.querySelector('.media-summary');
-  if(!el){el=document.createElement('div');el.className='media-summary';const label=document.createElement('span');label.textContent=item.type==='video'?'Video · zoom in to play':'Image · zoom in to view';el.append(label);node.querySelector('.media-body').prepend(el);}
-  el.toggleAttribute('data-video',item.type==='video');
+  if(!el){el=document.createElement('div');el.className='media-summary';const label=document.createElement('span');label.textContent=item.type==='video'?'Video':'Image';el.append(label);node.querySelector('.media-body').prepend(el);}
+  paintSummary(node,item);
+  const key=thumbKey(item);if(!thumbnails.has(key)&&!failedStills.has(key)){stillQueue.set(key,item);pumpStills();}
+ }
+ function paintSummary(node,item){
+  const el=node.querySelector('.media-summary');if(!el)return;
+  el.toggleAttribute('data-video',item.type==='video');el.style.backgroundSize=item.mediaFit==='cover'?'cover':'contain';
   const thumb=lookupThumb(item);if(thumb){el.style.backgroundImage='url("'+thumb+'")';el.classList.add('has-thumb');}else{el.style.removeProperty('background-image');el.classList.remove('has-thumb');}
  }
  function active(node){const v=node.querySelector('video');return !!(v&&!v.paused&&!v.ended)||!!node.querySelector('.link-preview[data-embed-active=user] iframe');}
@@ -83,10 +104,8 @@ export function initMediaVisibility({state,$,viewing,mediaURL,decorate,loadPrevi
    // do not paint or lay out. Selected/editing/playing cards are exempt.
    const culled=!near&&!activeSelection&&!pinned;
    if(entry.culled!==culled){entry.culled=culled;node.toggleAttribute('data-culled',culled);}
-   const compact=!readable&&!activeSelection&&!pinned;
-   if(entry.compact!==compact){entry.compact=compact;node.toggleAttribute('data-compact',compact);}
    if(!isMedia)continue;
-   const wanted=!node.hidden&&(pinned||(near&&readable)||(state.selected.size===1&&state.selected.has(id)));
+   const wanted=!node.hidden&&(pinned||(near&&(readable||item.type==='image'&&item.annotation))||(state.selected.size===1&&state.selected.has(id)));
    if(wanted){if(!loaded||updateLoaded){node.dataset.mediaState='loaded';node.querySelector('.media-summary')?.remove();if(item.type==='link'){renderLinkMedia(node,item);enqueue(item);}else updateLocal(node,item);}}
    else if(loaded||!node.dataset.mediaState||updateLoaded||entry.near!==near)summary(node,item,near);
    entry.near=near;
